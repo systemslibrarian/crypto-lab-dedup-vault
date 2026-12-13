@@ -130,6 +130,25 @@ footer {
   background: #2a2516;
 }
 
+.challenge-callout {
+  margin: 0 0 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+.challenge-callout a {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+  text-decoration: none;
+}
+.challenge-callout a:hover {
+  color: #c3ffed;
+  text-decoration: underline;
+}
+
 .exhibit {
   padding: clamp(2.8rem, 7vw, 5.5rem) 0;
   border-top: 1px solid var(--line);
@@ -325,6 +344,54 @@ summary {
   color: var(--muted);
   text-align: center;
 }
+.challenge-shell {
+  scroll-margin-top: 5rem;
+}
+.challenge-loading {
+  color: var(--muted);
+}
+.student-workspace {
+  --surface: var(--panel);
+  --surface-2: var(--background);
+  --surface-3: var(--panel-raised);
+  --border: var(--line);
+  --text: var(--ink);
+  --text-dim: var(--muted);
+  --text-muted: #a9c9be;
+}
+.reading-section {
+  width: min(76rem, calc(100% - 2rem));
+  margin: 0 auto 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+.reading-section h2 {
+  font-size: clamp(1.8rem, 5vw, 3.4rem);
+}
+.reading-list {
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+}
+.reading-list li + li {
+  margin-top: 1rem;
+}
+.reading-refs {
+  display: block;
+  color: var(--accent);
+  font-weight: 800;
+}
+.reading-why {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+.reading-section a {
+  color: #83f2d0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
 .noscript {
   padding: 1rem;
   margin: 0;
@@ -395,7 +462,8 @@ summary {
 
 @media (max-width: 430px) {
   main,
-  footer {
+  footer,
+  .reading-section {
     width: min(100% - 1.2rem, 76rem);
   }
 }

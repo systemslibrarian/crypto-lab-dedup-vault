@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Dedup Vault is an executable lesson about encrypted deduplication, message-locked encryption (MLE), and server-aided key derivation. Two synthetic users upload the same bytes in three modes, and the page computes which encrypted objects become equal, what storage is saved, and when a dictionary attacker can confirm a guess. The implementation uses real AES-128-CTR, AES-SIV-CMAC-256, SHA-256, and RFC 9497 P256-SHA256 VOPRF operations in the browser. Its storage, authentication, quota, and role boundaries are explicit teaching models, not hardened operational controls; this is not production storage software.
+Dedup Vault is an executable lesson about encrypted deduplication, message-locked encryption (MLE), and server-aided key derivation. Two synthetic users upload the same bytes in three modes, and the page computes which encrypted objects become equal, what storage is saved, and when a dictionary attacker can confirm a guess. Its Challenge lets a learner write Python that searches the same public dictionary under the local and server-aided budgets, and its visible Further reading section ties each exercise to the primary literature. The implementation uses real AES-128-CTR, AES-SIV-CMAC-256, SHA-256, and RFC 9497 P256-SHA256 VOPRF operations in the browser. Its storage, authentication, quota, and role boundaries are explicit teaching models, not hardened operational controls; this is not production storage software.
 
 The page derives every displayed result from the TypeScript implementation in `src/`; it does not substitute hardcoded attack outcomes or storage totals.
 
@@ -58,6 +58,9 @@ The displayed “stored bytes” deliberately counts unique data-ciphertext byte
 3. **Who learns what?** separates client, key-server, storage-server, storage-only-attacker, allowlisted guessing-client, and combined key-server-plus-ciphertext-compromise views.
 4. **Boundaries: possession, authorization, deletion, revocation, rotation** executes possession, authorization, replay, reference-count deletion, prospective revocation, and key rotation.
 5. **Construction, adaptation, and limits** keeps the adaptation, primitive choices, primary sources, and nonclaims visible.
+6. **Challenge** runs learner-written Python against a fresh uniformly selected dictionary target, first with all eight local equality checks and then with three server-aided evaluations.
+
+The uncollapsed **Further reading** section follows the exhibits and Challenge. Its per-exhibit notes, citations, catalog identifiers, and DOI or official-source links come from the same typed data module used by the Challenge cards.
 
 The possession exercise uses a fresh nonce and a short hash response over that nonce and the complete modeled ciphertext. It saves retransmitting the object, but both sides read the whole object. It shows why a blob identifier alone is not possession and why possession is not authorization; it is not the formal, leakage-resilient, scalable proof-of-ownership construction of Halevi, Harnik, Pinkas, and Shulman-Peleg.
 
@@ -91,14 +94,19 @@ See [SECURITY.md](SECURITY.md) and [docs/a-d-01-brief.md](docs/a-d-01-brief.md) 
 
 Encrypted backup and object-storage designs may seek deduplication so repeated content consumes one physical object. Message-locked encryption makes that possible by deriving stable encryption material from the message, but the equality signal and low-entropy dictionary risk are part of the construction, not incidental implementation bugs. DupLESS introduced a server-aided approach that makes each guess interact with a rate-limited key server; this lab preserves that teaching boundary while clearly labeling its modern P-256 VOPRF and RFC 5297 capsule substitutions.
 
-Primary sources:
+## Primary Sources
 
-- Mihir Bellare, Sriram Keelveedhi, and Thomas Ristenpart, [Message-Locked Encryption and Secure Deduplication](https://eprint.iacr.org/2012/631), EUROCRYPT 2013.
-- Mihir Bellare et al., [DupLESS: Server-Aided Encryption for Deduplicated Storage](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/bellare), USENIX Security 2013.
-- [RFC 9497: Oblivious Pseudorandom Functions](https://www.rfc-editor.org/rfc/rfc9497).
-- [RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption](https://www.rfc-editor.org/rfc/rfc5297).
-- [NIST SP 800-38A: Block Cipher Modes of Operation](https://csrc.nist.gov/pubs/sp/800/38/a/final).
-- Shai Halevi et al., [Proofs of Ownership in Remote Storage Systems](https://eprint.iacr.org/2011/207).
+- **Equal-file comparison, Challenge: local MLE.** Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012. [Official source (no DOI)](https://eprint.iacr.org/2012/631) — Equal-file comparison: Definitions one through four and the security discussion separate message equality from the broader side information a deduplicating service exposes. Challenge: local MLE: The deterministic MLE formulation explains why every member of a public low-entropy dictionary can be checked offline. (Catalog CL541; Crossref checked 2026-12-13.)
+- **Dictionary pressure, Challenge: server-aided.** Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “DupLESS: Server-Aided Encryption for Deduplicated Storage,” IACR Cryptology ePrint Archive, Report 2013/429, 2013. [Official source (no DOI)](https://eprint.iacr.org/2013/429) — Dictionary pressure: Sections three through five introduce the server-aided dictionary boundary and its rate-limiting assumptions. Challenge: server-aided: The server-aided construction motivates moving guesses online without claiming that a finite budget proves secrecy. (Catalog CL317; Crossref checked 2026-12-13.)
+- **Possession and lifecycle boundaries.** Shai Halevi, Danny Harnik, Benny Pinkas and Alexandra Shulman-Peleg, “Proofs of ownership in remote storage systems,” Proceedings of the 18th ACM Conference on Computer and Communications Security, 2011, pp. 491–500. [doi:10.1145/2046707.2046765](https://doi.org/10.1145/2046707.2046765) — Possession and lifecycle boundaries: Sections three through five distinguish a proof-of-ownership protocol from a short identifier or an authorization grant. (Catalog EP2011-0207; Crossref checked 2026-12-13.)
+- **Dictionary pressure, Challenge: server-aided.** A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood, “Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups,” RFC 9497, 2023. [doi:10.17487/RFC9497](https://doi.org/10.17487/RFC9497) — Dictionary pressure: Sections two, three and four define the VOPRF messages and proof verification used by this lab’s modern adaptation. Challenge: server-aided: The VOPRF core supplies the authoritative browser evaluation while the exercise measures the surrounding request budget. (Catalog CL18902; Crossref checked 2026-12-13.)
+- **Construction and limits.** Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68. [doi:10.1145/2664168.2664169](https://doi.org/10.1145/2664168.2664169) — Construction and limits: Sections three through five move trust across multiple key servers while retaining a stated threshold and compromise model. (Catalog CL9749; Crossref checked 2026-12-13.)
+
+Additional governing standards retained by the existing exhibits are [RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption](https://www.rfc-editor.org/rfc/rfc5297) and [NIST SP 800-38A: Block Cipher Modes of Operation](https://csrc.nist.gov/pubs/sp/800/38/a/final).
+
+## Python Kit
+
+Download `dedup-vault-python-kit.zip` from the Challenge panel, unzip it, and run `python run_game.py --mode local --trials 20`. The kit mirrors the browser contract with `oracle.py`, starters, solutions, independent fixtures, and standard-library tests. The browser remains authoritative for the real AES and VOPRF implementation; the kit reproduces the same dictionary, budgets, fresh sampling, returned-value schema, and exact success rules without exporting a runtime key or hidden target.
 
 ## How to Run Locally
 
@@ -119,9 +127,9 @@ The application is a static browser lesson with no backend, accounts, or persist
 
 ## Build & Verify
 
-The unit suite contains 38 tests. It anchors RFC 9497 Appendix A.3.2.1 P256-SHA256 VOPRF key derivation/proof/output, RFC 5297 Appendix A.1 deterministic and Appendix A.2 nonce-based AES-SIV, and NIST SP 800-38A Appendix F.5 AES-128-CTR. Negative tests cover proof, evaluated-element, public-key, associated-data, ciphertext, capsule, and key tampering; quota and allowlist boundaries; retrieval and collision handling; deletion, replay, authorization, revocation, rotation, and dictionary cases.
+The unit suite contains 48 tests, plus five standard-library Python-kit tests. It anchors RFC 9497 Appendix A.3.2.1 P256-SHA256 VOPRF key derivation/proof/output, RFC 5297 Appendix A.1 deterministic and Appendix A.2 nonce-based AES-SIV, and NIST SP 800-38A Appendix F.5 AES-128-CTR. Negative tests cover proof, evaluated-element, public-key, associated-data, ciphertext, capsule, and key tampering; quota and allowlist boundaries; retrieval and collision handling; deletion, replay, authorization, revocation, rotation, and dictionary cases. Challenge tests prove exact eight-of-eight local recovery, exact three-of-eight fixed-order server recovery, the one-of-eight blind baseline, strict returned-value parsing, budget enforcement, and independent fixture reproduction.
 
-The browser suite contains 18 learner-claim and accessibility/reflow tests. Claim tests independently recalculate visible byte counts and decrypt displayed AES-CTR ciphertext with WebCrypto. Accessibility tests cover axe violations and incomplete results, arithmetic text and non-text contrast, generated content, keyboard navigation, fleet chrome, the dark-only theme under both operating-system color preferences, reduced motion, and 320/380/390/768/1440-pixel reflow. The mutation runner starts from a clean committed baseline and requires all 24 concrete source mutations to move the built bundle and fail their named owning test.
+The browser suite contains 27 learner-claim, Challenge, Further reading, and accessibility/reflow tests. Claim tests independently recalculate visible byte counts and decrypt displayed AES-CTR ciphertext with WebCrypto. Challenge tests exercise the real self-hosted Python runtime, both oracle modes, lifecycle and duplicate-run rules, sharing, timeout recovery, load failure, and fail-closed schema errors. Accessibility tests cover axe violations and incomplete results, arithmetic text and non-text contrast, generated content, keyboard navigation, fleet chrome, the dark-only theme under both operating-system color preferences, reduced motion, and 320/380/390/768/1440-pixel reflow. The existing mutation runner starts from a clean committed baseline and requires all 24 concrete source mutations to move the built bundle and fail their named owning test; the Tier A Challenge runner additionally mutates each recovery win-condition boundary.
 
 ```sh
 npm run format:check

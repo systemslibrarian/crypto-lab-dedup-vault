@@ -146,7 +146,13 @@ export async function boot(
 ): Promise<void> {
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ colorScheme: osScheme, reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("theme", "light");
+    } catch {
+      // Pyodide creates a sandboxed helper frame without same-origin storage.
+    }
+  });
   await page.goto(".");
 
   expect(
@@ -168,7 +174,7 @@ export async function boot(
   await assertSingleBanner(page);
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("section.exhibit")).toHaveCount(5);
+  await expect(page.locator("section.exhibit")).toHaveCount(6);
   await expect(page.locator("#comparison-form")).toHaveCount(1);
   await expect(page.locator("#file-input")).toHaveCount(1);
   await expect(
@@ -582,4 +588,31 @@ export async function driveAllStates(
   await page.locator("details > summary").focus();
   await expect(page.locator("details > summary")).toBeFocused();
   await scanAt("open disclosure summary focused");
+
+  await page.locator('.challenge-callout a[href="#challenge"]').click();
+  await expect(page.locator("#student-code")).toBeVisible({ timeout: 180_000 });
+  const solution = page.locator("#student-worked");
+  if ((await solution.getAttribute("open")) === null) {
+    await solution.locator("summary").click();
+  }
+  await page.locator("#student-load-worked").click();
+  await page.locator("#student-trials").fill("10");
+  await page.locator("#student-run").click();
+  await expect(page.locator("#student-state")).toHaveAttribute(
+    "data-state",
+    "complete",
+    { timeout: 180_000 },
+  );
+  await scanAt("Challenge completed with measured recovery evidence");
+
+  await page
+    .locator("#student-code")
+    .fill('def recover(oracle) -> bytes:\n    return "not bytes"\n');
+  await page.locator("#student-run").click();
+  await expect(page.locator("#student-state")).toHaveAttribute(
+    "data-state",
+    "error",
+    { timeout: 180_000 },
+  );
+  await scanAt("Challenge fail-closed return-type error");
 }

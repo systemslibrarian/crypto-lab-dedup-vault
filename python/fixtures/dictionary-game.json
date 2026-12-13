@@ -1,0 +1,26 @@
+{
+  "publicParameterHex": "4465647570205661756c742076310001",
+  "dictionary": [
+    "payroll closes friday at 17:00  ",
+    "payroll closes friday at 18:00  ",
+    "benefits roster spring 2027     ",
+    "student aid roster spring 2027  ",
+    "faculty salaries final 2026     ",
+    "faculty salaries draft 2026     ",
+    "campus budget approved 2027     ",
+    "campus budget proposed 2027     "
+  ],
+  "localTargetIndex": 5,
+  "localDataKeyHex": "b1958feebc2fcf918b211362cef53bd5",
+  "localStatuses": [
+    "no-match",
+    "no-match",
+    "no-match",
+    "no-match",
+    "no-match",
+    "match",
+    "no-match",
+    "no-match"
+  ],
+  "serverBudget": 3
+}

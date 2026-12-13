@@ -23,6 +23,7 @@ import {
   type ComparisonEvidence,
   type DedupMode,
 } from "./model/scenario";
+import { readingSectionMarkup } from "./reading";
 
 const DEFAULT_FILE = "Campus payroll closes Friday at 17:00.";
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -38,9 +39,10 @@ app.innerHTML = `
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">Encrypted deduplication saves repeated storage only by making equality observable. This lesson shows when that signal enables offline guessing, what a key server changes, and what it still cannot hide.</p>
+        <p class="cl-hero-why-text">Encrypted deduplication saves repeated storage only by exposing structured metadata. This lesson shows when equality enables offline guessing, what a key server changes, and why length, upload timing, reference counts, and deletion events can still leak.</p>
       </aside>
     </header>
+    <aside class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
     <div class="scope-banner">
       <strong>Bounded teaching model.</strong> This browser lab uses real AES-128-CTR, AES-SIV-CMAC-256 (two AES-128 subkeys), SHA-256, and RFC 9497 P256-SHA256 VOPRF computations. It is not a production storage design.
     </div>
@@ -48,7 +50,7 @@ app.innerHTML = `
     <section class="exhibit" aria-labelledby="exhibit-1-heading">
       <p class="exhibit-number">Exhibit 1</p>
       <h2 id="exhibit-1-heading">Equal file, three encryption choices</h2>
-      <p>Upload the exact same bytes as Alice and Bob. Fresh random keys hide ciphertext-byte equality but do not hide length or metadata, and they do not deduplicate. Deterministic local or server-aided derivation makes equal files produce equal data ciphertext, while each owner keeps a distinct authenticated key capsule.</p>
+      <p>Upload the exact same bytes as Alice and Bob. Fresh random keys hide ciphertext-byte equality but do not hide length, upload timing, owner/reference activity, or deletion events, and they do not deduplicate. Deterministic local or server-aided derivation makes equal files produce equal data ciphertext, while each owner keeps a distinct authenticated key capsule.</p>
       <form id="comparison-form" class="control-panel">
         <label for="file-input">Synthetic file contents</label>
         <textarea id="file-input" rows="3" maxlength="512">${DEFAULT_FILE}</textarea>
@@ -63,7 +65,7 @@ app.innerHTML = `
     <section class="exhibit" aria-labelledby="exhibit-2-heading">
       <p class="exhibit-number">Exhibit 2</p>
       <h2 id="exhibit-2-heading">Dictionary pressure and the online boundary</h2>
-      <p>Deterministic ciphertext is a confirmation oracle for low-entropy files. A key server moves each guess online. This model accepts only allowlisted principal labels, standing in for an external authentication decision, and applies a per-principal epoch budget—but identities, later epochs, or server compromise change that boundary.</p>
+      <p>Deterministic ciphertext is a confirmation oracle for low-entropy files. A key server moves each guess online. This model accepts only allowlisted principal labels, standing in for an external authentication decision, and applies a per-principal epoch budget. That budget delays guessing only while identity and epoch enforcement hold; other identities, later epochs, or server compromise change the boundary, so it is not a secrecy proof.</p>
       <div id="attack-output" class="output" data-stale="true"></div>
     </section>
 
@@ -122,7 +124,14 @@ app.innerHTML = `
         </ul>
       </nav>
     </section>
+
+    <section id="challenge" class="exhibit challenge-shell" aria-label="Challenge">
+      <p class="challenge-loading">Open this section to load the Python Challenge.</p>
+    </section>
   </main>
+  <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title">
+    ${readingSectionMarkup()}
+  </section>
   <footer class="scripture-footer">
     <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
   </footer>
@@ -595,3 +604,48 @@ form.addEventListener("submit", (event) => {
 });
 
 run();
+
+const challenge = requiredElement<HTMLElement>("#challenge");
+const challengeCallout = requiredElement<HTMLAnchorElement>(
+  ".challenge-callout a",
+);
+let challengeMount: Promise<void> | undefined;
+
+function mountChallenge(): Promise<void> {
+  if (challengeMount) return challengeMount;
+  challengeMount = import("./student-challenge").then(
+    ({ mountDedupVaultChallenge }) => {
+      challenge.replaceChildren();
+      mountDedupVaultChallenge(challenge);
+    },
+  );
+  return challengeMount;
+}
+
+function routeChallenge(): void {
+  if (
+    location.hash === "#student-adversary" ||
+    location.hash === "#attack-challenge"
+  ) {
+    history.replaceState(null, "", "#challenge");
+  }
+  if (location.hash === "#challenge" || location.hash.startsWith("#share=")) {
+    void mountChallenge().then(() =>
+      challenge.scrollIntoView({ block: "start" }),
+    );
+  }
+}
+
+challengeCallout.addEventListener("click", () => void mountChallenge());
+window.addEventListener("hashchange", routeChallenge);
+routeChallenge();
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      void mountChallenge();
+    }
+  });
+  observer.observe(challenge);
+}
+document.documentElement.dataset.appReady = "true";

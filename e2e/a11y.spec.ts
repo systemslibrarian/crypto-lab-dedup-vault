@@ -67,6 +67,8 @@ test("skip link, form, and disclosure are keyboard reachable", async ({
   await page.keyboard.press("Enter");
   await expect(page.locator("#app")).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.locator(".challenge-callout a")).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(

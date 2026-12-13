@@ -18,6 +18,9 @@
     "test:a11y": "playwright test e2e/a11y.spec.ts",
     "test:claims": "playwright test e2e/claims.spec.ts",
     "test:mutations": "node scripts/claim-mutations.mjs",
+    "test:challenge-mutation": "node scripts/challenge-mutations.mjs",
+    "test:python": "python3 -m unittest discover -s python/tests -v",
+    "derive:challenge-fixture": "node scripts/derive-challenge-fixture.mjs",
     "ci": "npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run build"
   },
   "repository": {
@@ -32,7 +35,8 @@
   "dependencies": {
     "@noble/ciphers": "2.5.0",
     "@noble/curves": "2.5.0",
-    "@noble/hashes": "2.5.0"
+    "@noble/hashes": "2.5.0",
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

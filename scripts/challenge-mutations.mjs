@@ -19,18 +19,18 @@ const cases = [
   {
     name: "local ciphertext mismatch is reported as a match",
     before:
-      'status: equalBytes(guessCiphertext, targetCiphertext) ? "match" : "no-match",\n              remaining: Math.max(0, LOCAL_BUDGET - testCalls),',
+      'status: equalBytes(guessCiphertext, targetCiphertext)\n                ? "match"\n                : "no-match",\n              remaining: Math.max(0, LOCAL_BUDGET - testCalls),',
     after:
-      'status: !equalBytes(guessCiphertext, targetCiphertext) ? "match" : "no-match",\n              remaining: Math.max(0, LOCAL_BUDGET - testCalls),',
+      'status: !equalBytes(guessCiphertext, targetCiphertext)\n                ? "match"\n                : "no-match",\n              remaining: Math.max(0, LOCAL_BUDGET - testCalls),',
     owner:
       "lets the complete local enumerator recover every one of eight targets",
   },
   {
     name: "server ciphertext mismatch is reported as a match",
     before:
-      'status: equalBytes(guessCiphertext, targetCiphertext) ? "match" : "no-match",\n            remaining: derivation.transcript.remaining,',
+      'status: equalBytes(guessCiphertext, targetCiphertext)\n              ? "match"\n              : "no-match",\n            remaining: derivation.transcript.remaining,',
     after:
-      'status: !equalBytes(guessCiphertext, targetCiphertext) ? "match" : "no-match",\n            remaining: derivation.transcript.remaining,',
+      'status: !equalBytes(guessCiphertext, targetCiphertext)\n              ? "match"\n              : "no-match",\n            remaining: derivation.transcript.remaining,',
     owner:
       "makes the fixed-order server enumerator succeed on exactly three of eight targets",
   },

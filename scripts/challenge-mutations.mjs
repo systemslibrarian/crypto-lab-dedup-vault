@@ -36,10 +36,8 @@ const cases = [
   },
   {
     name: "server evaluates a fourth online guess",
-    before:
-      "new VoprfKeyServer({ limit: SERVER_BUDGET, authorized: [STUDENT_IDENTITY] })",
-    after:
-      "new VoprfKeyServer({ limit: SERVER_BUDGET + 1, authorized: [STUDENT_IDENTITY] })",
+    before: "limit: SERVER_BUDGET,",
+    after: "limit: SERVER_BUDGET + 1,",
     owner:
       "fails closed on nonmembers, wrong return schemas and excess server queries",
   },

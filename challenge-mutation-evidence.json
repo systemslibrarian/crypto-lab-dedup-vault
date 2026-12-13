@@ -1,0 +1,92 @@
+[
+  {
+    "name": "non-dictionary candidates reach the equality oracle",
+    "sourceFile": "src/challenge/dictionary-recovery.ts",
+    "owningTest": "fails closed on nonmembers, wrong return schemas and excess server queries",
+    "baselineHash": "257f588a49a23ef37a61854d338f7537cc388efd1a5cb3129abef3f229393b51",
+    "mutantHash": "fadcfef22aaeed21561b9c63208e936dde1e2282f9827305137a385530c1a9fb",
+    "sourceDiffNonEmpty": true,
+    "artifactHashMoved": true,
+    "owningTestFailed": true,
+    "failureExcerpt": [
+      " FAIL  src/challenge/dictionary-recovery.test.ts > Dedup Vault dictionary recovery Challenge > fails closed on nonmembers, wrong return schemas and excess server queries",
+      "AssertionError: promise resolved \"{ status: 'no-match', remaining: 7 }\" instead of rejecting"
+    ],
+    "restoredGreen": true
+  },
+  {
+    "name": "local ciphertext mismatch is reported as a match",
+    "sourceFile": "src/challenge/dictionary-recovery.ts",
+    "owningTest": "lets the complete local enumerator recover every one of eight targets",
+    "baselineHash": "257f588a49a23ef37a61854d338f7537cc388efd1a5cb3129abef3f229393b51",
+    "mutantHash": "449fb17e44f6c2aef5a9d7abccf580944e32887764e5b9c46208d463016fb6e4",
+    "sourceDiffNonEmpty": true,
+    "artifactHashMoved": true,
+    "owningTestFailed": true,
+    "failureExcerpt": [
+      " FAIL  src/challenge/dictionary-recovery.test.ts > Dedup Vault dictionary recovery Challenge > lets the complete local enumerator recover every one of eight targets",
+      "AssertionError: expected +0 to be 8 // Object.is equality"
+    ],
+    "restoredGreen": true
+  },
+  {
+    "name": "server ciphertext mismatch is reported as a match",
+    "sourceFile": "src/challenge/dictionary-recovery.ts",
+    "owningTest": "makes the fixed-order server enumerator succeed on exactly three of eight targets",
+    "baselineHash": "257f588a49a23ef37a61854d338f7537cc388efd1a5cb3129abef3f229393b51",
+    "mutantHash": "e091227952bcf462514b9e48b25f0e56c58345b80270bbbc9d0b1c1730bf3313",
+    "sourceDiffNonEmpty": true,
+    "artifactHashMoved": true,
+    "owningTestFailed": true,
+    "failureExcerpt": [
+      " FAIL  src/challenge/dictionary-recovery.test.ts > Dedup Vault dictionary recovery Challenge > makes the fixed-order server enumerator succeed on exactly three of eight targets",
+      "AssertionError: expected +0 to be 3 // Object.is equality"
+    ],
+    "restoredGreen": true
+  },
+  {
+    "name": "server evaluates a fourth online guess",
+    "sourceFile": "src/challenge/dictionary-recovery.ts",
+    "owningTest": "fails closed on nonmembers, wrong return schemas and excess server queries",
+    "baselineHash": "257f588a49a23ef37a61854d338f7537cc388efd1a5cb3129abef3f229393b51",
+    "mutantHash": "a54aa213d0e4ca218ee41384c640f8cdf8464a6de3fe9e9de494ea7082139e56",
+    "sourceDiffNonEmpty": true,
+    "artifactHashMoved": true,
+    "owningTestFailed": true,
+    "failureExcerpt": [
+      " FAIL  src/challenge/dictionary-recovery.test.ts > Dedup Vault dictionary recovery Challenge > fails closed on nonmembers, wrong return schemas and excess server queries",
+      "AssertionError: expected { status: 'no-match', remaining: +0 } to deeply equal { status: 'rate-limited', …(1) }"
+    ],
+    "restoredGreen": true
+  },
+  {
+    "name": "wrong returned candidate is treated as the exact target",
+    "sourceFile": "src/challenge/dictionary-recovery.ts",
+    "owningTest": "accepts only the exact returned dictionary bytes",
+    "baselineHash": "257f588a49a23ef37a61854d338f7537cc388efd1a5cb3129abef3f229393b51",
+    "mutantHash": "df20dbae564f7d5d9ed6bd3edf017585e85eaeecd2dc6f8b6bb2526397c07554",
+    "sourceDiffNonEmpty": true,
+    "artifactHashMoved": true,
+    "owningTestFailed": true,
+    "failureExcerpt": [
+      " FAIL  src/challenge/dictionary-recovery.test.ts > Dedup Vault dictionary recovery Challenge > accepts only the exact returned dictionary bytes",
+      "AssertionError: expected { won: false, …(4) } to match object { won: true }"
+    ],
+    "restoredGreen": true
+  },
+  {
+    "name": "dictionary membership alone is treated as a recovery win",
+    "sourceFile": "src/challenge/dictionary-recovery.ts",
+    "owningTest": "accepts only the exact returned dictionary bytes",
+    "baselineHash": "257f588a49a23ef37a61854d338f7537cc388efd1a5cb3129abef3f229393b51",
+    "mutantHash": "7ede009b119b5b2448dcf322a7d2abb4c697359f7cfc7e0a458b8b5d151e7075",
+    "sourceDiffNonEmpty": true,
+    "artifactHashMoved": true,
+    "owningTestFailed": true,
+    "failureExcerpt": [
+      " FAIL  src/challenge/dictionary-recovery.test.ts > Dedup Vault dictionary recovery Challenge > accepts only the exact returned dictionary bytes",
+      "AssertionError: expected { won: true, …(4) } to match object { won: false }"
+    ],
+    "restoredGreen": true
+  }
+]

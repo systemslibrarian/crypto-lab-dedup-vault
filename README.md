@@ -78,7 +78,7 @@ Open [Dedup Vault on GitHub Pages](https://systemslibrarian.github.io/crypto-lab
 ## What Can Go Wrong
 
 - All roles execute in one browser origin. The UI does not establish process, network, hardware, or secret isolation.
-- Deterministic data ciphertext leaks file equality, length, upload timing, and reference/deletion patterns to storage.
+- In this model, deterministic data ciphertext exposes repeat equality and the unpadded ciphertext exposes length. The storage service observes upload timing, references and deletion activity in both deterministic and random-key modes.
 - Low-entropy files remain guessable. A per-principal request budget delays guesses; it does not create entropy or solve Sybil, distributed, eventual, or compromise attacks.
 - The deterministic modes deliberately repeat an AES-CTR key and counter when the exact same plaintext value is repeated, exposing the equality needed for deduplication and departing from ordinary CTR counter uniqueness. The model intends each derived key for only one distinct plaintext value; using that key/counter pair for any different plaintext exposes the plaintext XOR.
 - The data ciphertext has no independent authentication tag. The authenticated per-user capsule commits to the complete ciphertext, so an authorized client detects changes when opening the capsule; this is not a general multi-writer storage design.

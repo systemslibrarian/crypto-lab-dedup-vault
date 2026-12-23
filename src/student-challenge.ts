@@ -34,11 +34,11 @@ const shared = {
     title: "Test the dictionary files in order",
     prediction: `Local MLE: wins every game (100%), because all ${DICTIONARY_SIZE} files can be tested. Server-aided: wins 3 of 8 games (37.5%), because only the first ${SERVER_QUERY_BUDGET} files can be tested.`,
     explanation:
-      "The ciphertext depends only on the file. So if you encrypt a guess and get the stored ciphertext, the guess is the stored file. With local keys, anyone can compute the key from a guess, so every file in a short public list can be tested, and the loop always finds the stored file. With server-aided keys, the same test needs the key server, which answers only three times. The same loop now finds the file only when it is one of the first three files. One blind guess among the other five after three misses raises this to 4 games in 8 (3/8 + 5/8 × 1/5), and no program can do better with three answers. This slows guessing down. It does not make a file from a short public list secret.",
+      "In one game, the same file always gives the same ciphertext, and two different files give different ciphertexts. So if you encrypt a guess and get the stored ciphertext, the guess is the stored file. With local keys, anyone can compute the key from a guess, so every file in a short public list can be tested, and the loop always finds the stored file. With server-aided keys, the same test needs the key server, which answers only three times. The same loop now finds the file only when it is one of the first three files. One blind guess among the other five after three misses raises this to 4 games in 8 (3/8 + 5/8 × 1/5), and no program can do better with three answers. This slows guessing down. It does not make a file from a short public list secret.",
   },
 } as const;
 
-const exercises: StudentExercise<Uint8Array>[] = [
+export const exercises: StudentExercise<Uint8Array>[] = [
   {
     id: "challenge-local",
     label: "Local MLE: offline dictionary",
@@ -47,7 +47,7 @@ const exercises: StudentExercise<Uint8Array>[] = [
     ...shared,
     metric: {
       kind: "recovery",
-      explanation: `Each game picks the stored file at random from ${DICTIONARY_SIZE} public files, each with the same chance. With ${LOCAL_QUERY_BUDGET} test calls, a program that tests every file finds it in every game. One blind guess wins 1 game in 8.`,
+      explanation: `The success rate is wins divided by completed games. Each game picks the stored file at random from ${DICTIONARY_SIZE} public files, each with the same chance, and answers ${LOCAL_QUERY_BUDGET} test calls. Compare the rate with your own prediction.`,
     },
     card: withReading("challenge-local", {
       construction:
@@ -71,7 +71,7 @@ const exercises: StudentExercise<Uint8Array>[] = [
     ...shared,
     metric: {
       kind: "recovery",
-      explanation: `Each game picks the stored file at random from ${DICTIONARY_SIZE} public files and makes a new server key. Testing ${SERVER_QUERY_BUDGET} files and then giving up wins 3 games in 8.`,
+      explanation: `The success rate is wins divided by completed games. Each game picks the stored file at random from ${DICTIONARY_SIZE} public files, each with the same chance, makes a new server key and answers ${SERVER_QUERY_BUDGET} test calls. Compare the rate with your own prediction.`,
     },
     card: withReading("challenge-server", {
       construction:
@@ -111,9 +111,9 @@ export function mountDedupVaultChallenge(panel: HTMLElement): void {
     classroom: {
       title: "A classroom experiment",
       steps: [
-        "Before you run anything, compute how often one blind guess wins (1 in 8).",
-        "Run the worked loop in Local MLE mode and explain why it wins every game.",
-        "Run the same loop in Server-aided mode and compare the result with 3 in 8.",
+        "Before you run anything, compute how often one blind guess wins.",
+        "Predict the success rate of the worked loop in Local MLE mode, run it, and explain the result.",
+        "Predict the rate of the same loop in Server-aided mode, run it, and compare.",
         "Change the program so that it makes one blind guess after three misses. Predict the new success rate, then measure it.",
         "Name one way an attacker could get more than three guesses: more accounts, a later time period, or a stolen server key.",
       ],

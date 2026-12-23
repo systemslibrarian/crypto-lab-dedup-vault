@@ -33,7 +33,7 @@ Return the stored file (32 bytes) to win. Return `b""` if you did not find it.
 
 These things end the game as an error, never as a win, and stop the whole batch, even when your program catches the error: a second `info` call, `info` without `None`, a test call over the limit, a candidate that is not bytes or not in the dictionary, a return value that is not bytes or not 0 or 32 bytes long, an error in your program, or more than 4 seconds for one game.
 
-One blind guess wins 1 game in 8 in both modes. Work out before you run: how often does your program win in each mode? Can a program win more often than 3 in 8 in server-aided mode?
+Work out before you run: how often does one blind guess win? How often does your program win in each mode? In server-aided mode, can a program do better than testing three files and then giving up?
 
 ## What is in the kit
 

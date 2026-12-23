@@ -111,8 +111,11 @@ test.describe("Python Challenge", () => {
     await expect(page.locator("#student-trial")).toContainText(
       /exact stored file recovered/i,
     );
+    await expect(page.locator("#student-reference-values")).toContainText(
+      "wins every game (100%), because all 8 files can be tested",
+    );
     await expect(page.locator("#student-stat-explanation")).toContainText(
-      "a program that tests every file finds it in every game",
+      "answers 8 test calls",
     );
   });
 
@@ -125,8 +128,11 @@ test.describe("Python Challenge", () => {
     const wins = await runBatch(page, 40);
     expect(wins).toBeGreaterThanOrEqual(3);
     expect(wins).toBeLessThanOrEqual(27);
+    await expect(page.locator("#student-reference-values")).toContainText(
+      "wins 3 of 8 games (37.5%), because only the first 3 files can be tested",
+    );
     await expect(page.locator("#student-stat-explanation")).toContainText(
-      "Testing 3 files and then giving up wins 3 games in 8",
+      "answers 3 test calls",
     );
     await expect(page.locator("#student-trial")).toContainText(
       /stored file (not )?recovered/i,

@@ -12,7 +12,7 @@ test("Further reading is visible outside main with pinned matching links", async
   page,
 }) => {
   await page.goto(".");
-  const section = page.locator("#lecture-reading");
+  const section = page.locator("#further-reading");
   await expect(
     section.getByRole("heading", { name: "Further reading" }),
   ).toBeVisible();
@@ -25,7 +25,7 @@ test("Further reading is visible outside main with pinned matching links", async
     await expect(links.nth(index)).toHaveText(LINKS[index]![0]);
     await expect(links.nth(index)).toHaveAttribute("href", LINKS[index]![1]);
   }
-  await expect(section.locator("[data-paper-id]")).toHaveCount(LINKS.length);
+  await expect(section.locator("li")).toHaveCount(LINKS.length);
 });
 
 test("Further reading remains visible when a Challenge deep link is active", async ({
@@ -35,9 +35,28 @@ test("Further reading remains visible when a Challenge deep link is active", asy
   await expect(page.locator("#student-code")).toBeVisible({
     timeout: 180_000,
   });
-  await expect(page.locator("#lecture-reading")).toBeVisible();
-  await expect(page.locator("#lecture-reading .reading-list")).toHaveAttribute(
-    "data-component-release",
+  await expect(page.locator("#further-reading")).toBeVisible();
+  await expect(page.locator("#challenge")).toHaveAttribute(
+    "data-runner-release",
     "2026.12.10.1",
   );
+});
+
+test("the page ends with Further reading, Related demos and the verse, and the old reading address still lands", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./#lecture-reading");
+  await expect(page).toHaveURL(/#further-reading$/);
+  await expect(page.locator("#student-code")).toBeVisible({
+    timeout: 180_000,
+  });
+  await expect(page.locator("#further-reading")).toBeInViewport();
+  expect(
+    await page
+      .locator(".page-end")
+      .evaluate((node) =>
+        [...node.children].map((child) => child.id || child.className),
+      ),
+  ).toEqual(["further-reading", "related-demos", "scripture-footer"]);
 });

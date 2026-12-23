@@ -60,7 +60,7 @@ The displayed “stored bytes” deliberately counts unique data-ciphertext byte
 5. **Construction, adaptation, and limits** keeps the adaptation, primitive choices, primary sources, and nonclaims visible.
 6. **Challenge** runs learner-written Python against a fresh, uniformly chosen stored file from an eight-file public dictionary, first with all eight local checks and then with three server-aided checks (see below).
 
-The uncollapsed **Further reading** section follows the exhibits and Challenge. Its per-exhibit notes, citations, catalog identifiers, and DOI or official-source links come from the same typed data module used by the Challenge cards.
+The uncollapsed **Further reading** section follows the exhibits and Challenge. Its per-exhibit notes, citations, catalog identifiers, and DOI or official-source links live in `src/reading.json`, which the Challenge cards read too; run `npm run reading:write` after editing it, and `npm run build` checks that the page and this README match. Additional governing standards retained by the existing exhibits are [RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption](https://www.rfc-editor.org/rfc/rfc5297) and [NIST SP 800-38A: Block Cipher Modes of Operation](https://csrc.nist.gov/pubs/sp/800/38/a/final).
 
 The possession exercise uses a fresh nonce and a short hash response over that nonce and the complete modeled ciphertext. It saves retransmitting the object, but both sides read the whole object. It shows why a blob identifier alone is not possession and why possession is not authorization; it is not the formal, leakage-resilient, scalable proof-of-ownership construction of Halevi, Harnik, Pinkas, and Shulman-Peleg.
 
@@ -94,16 +94,6 @@ See [SECURITY.md](SECURITY.md) and [docs/a-d-01-brief.md](docs/a-d-01-brief.md) 
 
 Encrypted backup and object-storage designs may seek deduplication so repeated content consumes one physical object. Message-locked encryption makes that possible by deriving stable encryption material from the message, but the equality signal and low-entropy dictionary risk are part of the construction, not incidental implementation bugs. DupLESS introduced a server-aided approach that makes each guess interact with a rate-limited key server; this lab preserves that teaching boundary while clearly labeling its modern P-256 VOPRF and RFC 5297 capsule substitutions.
 
-## Primary Sources
-
-- **Equal-file comparison, Challenge: local MLE.** Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012. [Official source (no DOI)](https://eprint.iacr.org/2012/631) — Equal-file comparison: Definitions one through four and the security discussion separate message equality from the broader side information a deduplicating service exposes. Challenge: local MLE: Defines message-locked encryption, where the key is computed from the message itself. So anyone can check each file of a short public list offline. (Catalog CL541; Crossref checked 2026-12-13.)
-- **Dictionary pressure, Challenge: server-aided.** Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “DupLESS: Server-Aided Encryption for Deduplicated Storage,” IACR Cryptology ePrint Archive, Report 2013/429, 2013. [Official source (no DOI)](https://eprint.iacr.org/2013/429) — Dictionary pressure: Sections three through five introduce the server-aided dictionary boundary and its rate-limiting assumptions. Challenge: server-aided: Gets each file key from a key server through an oblivious PRF, so every guess needs the server's help. (Catalog CL317; Crossref checked 2026-12-13.)
-- **Possession and lifecycle boundaries.** Shai Halevi, Danny Harnik, Benny Pinkas and Alexandra Shulman-Peleg, “Proofs of ownership in remote storage systems,” Proceedings of the 18th ACM Conference on Computer and Communications Security, 2011, pp. 491–500. [doi:10.1145/2046707.2046765](https://doi.org/10.1145/2046707.2046765) — Possession and lifecycle boundaries: Sections three through five distinguish a proof-of-ownership protocol from a short identifier or an authorization grant. (Catalog EP2011-0207; Crossref checked 2026-12-13.)
-- **Dictionary pressure, Challenge: server-aided.** A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood, “Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups,” RFC 9497, 2023. [doi:10.17487/RFC9497](https://doi.org/10.17487/RFC9497) — Dictionary pressure: Sections two, three and four define the VOPRF messages and proof verification used by this lab’s modern adaptation. Challenge: server-aided: Defines the VOPRF that the key server runs in this game. The game limits how many VOPRF answers you get. (Catalog CL18902; Crossref checked 2026-12-13.)
-- **Construction and limits.** Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68. [doi:10.1145/2664168.2664169](https://doi.org/10.1145/2664168.2664169) — Construction and limits: Sections three through five move trust across multiple key servers while retaining a stated threshold and compromise model. (Catalog CL9749; Crossref checked 2026-12-13.)
-
-Additional governing standards retained by the existing exhibits are [RFC 5297: Synthetic Initialization Vector (SIV) Authenticated Encryption](https://www.rfc-editor.org/rfc/rfc5297) and [NIST SP 800-38A: Block Cipher Modes of Operation](https://csrc.nist.gov/pubs/sp/800/38/a/final).
-
 ## Challenge: find the stored file
 
 The program `def recover(oracle) -> bytes:` plays one game at a time. In each game the vault stores one of eight public 32-byte files, chosen with `crypto.getRandomValues`, each with the same chance. `oracle.info(None)` (once) returns the mode, the eight files, the budget and the calls remaining. `oracle.test(candidate)` takes one file from that list, encrypts it with the lab's own functions (`deriveLocalDataKey` or `deriveServerDataKey`, then `encryptData`) and says `match` or `no-match` by comparing with the stored ciphertext. The program wins when it returns the exact stored file; it returns `b""` when it did not find it.
@@ -130,17 +120,11 @@ npm run dev
 
 The application is a static browser lesson with no backend, accounts, or persistent secrets.
 
-## Related Demos
-
-- [Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/) compares randomized envelope encryption, wrapping, rewrapping, and compromise scope.
-- [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/) gives an OPRF a different role inside a password-authentication protocol.
-- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/) examines access-pattern leakage that ciphertext confidentiality alone does not hide.
-
 ## Build & Verify
 
-The unit suite contains 56 tests, one of which runs the 18 standard-library Python-kit tests. It anchors RFC 9497 Appendix A.3.2.1 P256-SHA256 VOPRF key derivation/proof/output, RFC 5297 Appendix A.1 deterministic and Appendix A.2 nonce-based AES-SIV, and NIST SP 800-38A Appendix F.5 AES-128-CTR. Negative tests cover proof, evaluated-element, public-key, associated-data, ciphertext, capsule, and key tampering; quota and allowlist boundaries; retrieval and collision handling; deletion, replay, authorization, revocation, rotation, and dictionary cases. Challenge tests prove exact eight-of-eight local recovery, exact three-of-eight fixed-order server recovery, the one-of-eight blind baseline, a fresh uniform target, what `info` discloses, every refusal and its text, strict returned-value parsing, budget enforcement, and independent fixture reproduction.
+The unit suite contains 57 tests, one of which runs the 18 standard-library Python-kit tests. It anchors RFC 9497 Appendix A.3.2.1 P256-SHA256 VOPRF key derivation/proof/output, RFC 5297 Appendix A.1 deterministic and Appendix A.2 nonce-based AES-SIV, and NIST SP 800-38A Appendix F.5 AES-128-CTR. Negative tests cover proof, evaluated-element, public-key, associated-data, ciphertext, capsule, and key tampering; quota and allowlist boundaries; retrieval and collision handling; deletion, replay, authorization, revocation, rotation, and dictionary cases. Challenge tests prove exact eight-of-eight local recovery, exact three-of-eight fixed-order server recovery, the one-of-eight blind baseline, a fresh uniform target, what `info` discloses, every refusal and its text, strict returned-value parsing, budget enforcement, and independent fixture reproduction.
 
-The browser suite contains 28 learner-claim, Challenge, Further reading, and accessibility/reflow tests. Claim tests independently recalculate visible byte counts and decrypt displayed AES-CTR ciphertext with WebCrypto. Challenge tests exercise the real self-hosted Python runtime, both oracle modes, lifecycle and duplicate-run rules, sharing, timeout recovery, load failure, misuse of the oracle (a file outside the dictionary, text instead of bytes, a second `info` call, a fifth server call, a wrong answer length) with the same words as the kit, and fail-closed schema errors; `npm run test:claims` runs them. Accessibility tests cover axe violations and incomplete results, arithmetic text and non-text contrast, generated content, keyboard navigation, fleet chrome, the dark-only theme under both operating-system color preferences, reduced motion, and 320/380/390/768/1440-pixel reflow. The existing mutation runner starts from a clean committed baseline and requires all 24 concrete source mutations to move the built bundle and fail their named owning test; the Challenge runner (`npm run test:challenge-mutation`) makes 16 deliberate mistakes in the game, one for each win condition, limit, refusal, random draw and disclosed value, and requires each to fail its named test.
+The browser suite contains 31 learner-claim, Challenge, Further reading, and accessibility/reflow tests. Claim tests independently recalculate visible byte counts and decrypt displayed AES-CTR ciphertext with WebCrypto. Challenge tests exercise the real self-hosted Python runtime, both oracle modes, lifecycle and duplicate-run rules, sharing, timeout recovery, load failure, misuse of the oracle (a file outside the dictionary, text instead of bytes, a second `info` call, a fifth server call, a wrong answer length) with the same words as the kit, and fail-closed schema errors; `npm run test:claims` runs them. Accessibility tests cover axe violations and incomplete results, arithmetic text and non-text contrast, generated content, keyboard navigation, the exhibit strip, fleet chrome, the dark-only theme under both operating-system color preferences, reduced motion, and 320/380/390/768/1440-pixel reflow. The existing mutation runner starts from a clean committed baseline and requires all 24 concrete source mutations to move the built bundle and fail their named owning test; the Challenge runner (`npm run test:challenge-mutation`) makes 16 deliberate mistakes in the game, one for each win condition, limit, refusal, random draw and disclosed value, and requires each to fail its named test.
 
 ```sh
 npm run format:check
@@ -158,6 +142,36 @@ npm run test:mutations
 `npm run ci` runs the static, unit, coverage, and build portion. GitHub Actions runs the complete gate before publishing GitHub Pages. The deployed lesson includes the runtime dependency copyright and MIT license text at [THIRD_PARTY_NOTICES.txt](https://systemslibrarian.github.io/crypto-lab-dedup-vault/THIRD_PARTY_NOTICES.txt).
 
 The lab is MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Equal-file comparison, Challenge: local MLE.** Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012. [Official source (no DOI)](https://eprint.iacr.org/2012/631). Equal-file comparison: Definitions one through four and the security discussion separate message equality from the broader side information a deduplicating service exposes. Challenge: local MLE: Defines message-locked encryption, where the key is computed from the message itself. So anyone can check each file of a short public list offline.
+- **Dictionary pressure, Challenge: server-aided.** Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “DupLESS: Server-Aided Encryption for Deduplicated Storage,” IACR Cryptology ePrint Archive, Report 2013/429, 2013. [Official source (no DOI)](https://eprint.iacr.org/2013/429). Dictionary pressure: Sections three through five introduce the server-aided dictionary boundary and its rate-limiting assumptions. Challenge: server-aided: Gets each file key from a key server through an oblivious PRF, so every guess needs the server's help.
+- **Possession and lifecycle boundaries.** Shai Halevi, Danny Harnik, Benny Pinkas and Alexandra Shulman-Peleg, “Proofs of ownership in remote storage systems,” Proceedings of the 18th ACM Conference on Computer and Communications Security, 2011, pp. 491–500. [doi:10.1145/2046707.2046765](https://doi.org/10.1145/2046707.2046765). Possession and lifecycle boundaries: Sections three through five distinguish a proof-of-ownership protocol from a short identifier or an authorization grant.
+- **Dictionary pressure, Challenge: server-aided.** A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood, “Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups,” RFC 9497, 2023. [doi:10.17487/RFC9497](https://doi.org/10.17487/RFC9497). Dictionary pressure: Sections two, three and four define the VOPRF messages and proof verification used by this lab’s modern adaptation. Challenge: server-aided: Defines the VOPRF that the key server runs in this game. The game limits how many VOPRF answers you get.
+- **Construction and limits.** Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68. [doi:10.1145/2664168.2664169](https://doi.org/10.1145/2664168.2664169). Construction and limits: Sections three through five move trust across multiple key servers while retaining a stated threshold and compromise model.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/)
+- [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/)
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+How the related labs connect to this one:
+
+- [Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/) compares randomized envelope encryption, wrapping, rewrapping, and compromise scope.
+- [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/) gives an OPRF a different role inside a password-authentication protocol.
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/) examines access-pattern leakage that ciphertext confidentiality alone does not hide.
 
 ---
 

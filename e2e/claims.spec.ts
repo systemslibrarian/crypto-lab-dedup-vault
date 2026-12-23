@@ -407,20 +407,26 @@ test.describe("Dedup Vault learner-visible claims", () => {
       "does not promise constant-time execution",
     );
     await expect(exhibit).toContainText("postdates that independent audit");
+    await expect(exhibit.locator(".related-labs li")).toHaveText([
+      "Envelope KMS — compare randomized envelope encryption, wrapping, rewrapping, and compromise scope.",
+      "OPAQUE Gate — inspect a password-authentication protocol with a distinct OPRF role and threat model.",
+      "ORAM Vault — examine access-pattern leakage that ciphertext confidentiality alone does not hide.",
+    ]);
+    const related = page.getByRole("navigation", { name: "Related demos" });
     await expect(
-      exhibit.getByRole("link", { name: "Envelope KMS" }),
+      related.getByRole("link", { name: "Envelope KMS" }),
     ).toHaveAttribute(
       "href",
       "https://systemslibrarian.github.io/crypto-lab-envelope-kms/",
     );
     await expect(
-      exhibit.getByRole("link", { name: "OPAQUE Gate" }),
+      related.getByRole("link", { name: "OPAQUE Gate" }),
     ).toHaveAttribute(
       "href",
       "https://systemslibrarian.github.io/crypto-lab-opaque-gate/",
     );
     await expect(
-      exhibit.getByRole("link", { name: "ORAM Vault" }),
+      related.getByRole("link", { name: "ORAM Vault" }),
     ).toHaveAttribute(
       "href",
       "https://systemslibrarian.github.io/crypto-lab-oram-vault/",

@@ -22,6 +22,15 @@ test.afterEach(async ({ page }) => {
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
+const STRIP = [
+  { name: "Equal-file comparison", target: "exhibit-1" },
+  { name: "Dictionary pressure", target: "exhibit-2" },
+  { name: "Who learns what?", target: "exhibit-3" },
+  { name: "Possession and lifecycle boundaries", target: "exhibit-4" },
+  { name: "Construction and limits", target: "exhibit-5" },
+  { name: "Challenge", target: "challenge" },
+] as const;
+
 const comprehensiveCases = [
   { osScheme: "dark", viewport: undefined, label: "dark OS preference" },
   {
@@ -68,6 +77,14 @@ test("skip link, form, and disclosure are keyboard reachable", async ({
   await expect(page.locator("#app")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator(".challenge-callout a")).toBeFocused();
+  for (const { name } of STRIP) {
+    await page.keyboard.press("Tab");
+    await expect(
+      page
+        .getByRole("navigation", { name: "Exhibits" })
+        .getByRole("link", { name, exact: true }),
+    ).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();
   await page.keyboard.press("Tab");
@@ -87,10 +104,38 @@ test("skip link, form, and disclosure are keyboard reachable", async ({
     page.getByRole("link", { name: "AES-SIV entered in 2.1.1" }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.locator("summary")).toBeFocused();
+  // Scoped to Exhibit 5: scrolling to it can mount the Challenge panel below,
+  // which brings its own disclosures.
+  const sources = page.locator("#exhibit-5");
+  await expect(sources.locator("summary")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("details")).toHaveAttribute("open", "");
+  await expect(sources.locator("details")).toHaveAttribute("open", "");
 });
+
+for (const width of [380, 1280]) {
+  test(`the exhibit strip lands every exhibit under the top bar and marks it at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await boot(page, "dark");
+    const strip = page.getByRole("navigation", { name: "Exhibits" });
+    await expect(strip.getByRole("link")).toHaveCount(STRIP.length);
+    for (const { name, target } of STRIP) {
+      const link = strip.getByRole("link", { name, exact: true });
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`#${target}$`));
+      if (target === "challenge") {
+        await expect(page.locator("#student-code")).toBeVisible();
+      }
+      await expect(link).toHaveAttribute("aria-current", "true");
+      await expect(strip.locator("[aria-current]")).toHaveCount(1);
+      const bar = (await page.locator(".cl-topbar").boundingBox())!;
+      const top = (await page.locator(`#${target}`).boundingBox())!.y;
+      expect(top).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+      expect(top).toBeLessThanOrEqual(bar.y + bar.height + 40);
+    }
+  });
+}
 
 test("project links are keyboard reachable from a fresh document", async ({
   page,

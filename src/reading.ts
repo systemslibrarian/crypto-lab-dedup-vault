@@ -1,79 +1,65 @@
 import {
-  renderReadingSection,
   withReadingNotes,
   type ReadingData,
+  type ReadingPaper,
   type StudentExerciseCard,
 } from "crypto-lab-hidden-bit/experiments";
 
-/** Relevant sections were read from the Master Catalog copies. Registry or
- * official-record metadata was verified on 13 December 2026. */
+import readingList from "./reading.json";
+
+/** One record of src/reading.json, the page's Further reading list. That list
+ * is written into index.html and README.md by scripts/reading-sync.mjs
+ * (npm run reading:write). */
+export interface ReadingRecord {
+  readonly label: string;
+  readonly citation: string;
+  readonly doi: string | null;
+  readonly catalogId: string | null;
+  readonly checkedUtc: string;
+  readonly officialSource?: string;
+  readonly linkLabel?: string;
+  readonly noDoiReason?: string;
+  readonly note: string;
+}
+
+export const READING_LIST: readonly ReadingRecord[] = readingList;
+
+/** The Challenge cards point at these sources from inside their own panel: the
+ * Further reading entry with this DOI (or official source), under the short
+ * name the card's link shows. */
+function paperFromList(key: string, short: string): ReadingPaper {
+  const record = READING_LIST.find(
+    (entry) => (entry.doi ?? entry.officialSource) === key,
+  );
+  if (!record)
+    throw new Error(
+      `A Challenge card cites ${key}, which is not in src/reading.json.`,
+    );
+  return {
+    ...(record.doi ? { doi: record.doi } : { url: record.officialSource }),
+    cite: record.citation.replace(/\.$/, ""),
+    short,
+    library: record.catalogId ?? key,
+    checkedUtc: record.checkedUtc,
+  };
+}
+
+/** Exercise id to the Further reading entries its card cites, with the card's
+ * own sentence. The same sentences close those entries' notes in
+ * src/reading.json, each after its exercise's label. */
 export const READING_DATA = {
   papers: {
-    mle: {
-      url: "https://eprint.iacr.org/2012/631",
-      cite: "Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012",
-      short: "Bellare, Keelveedhi and Ristenpart (2012)",
-      library: "CL541",
-      checkedUtc: "2026-12-13",
-    },
-    dupless: {
-      url: "https://eprint.iacr.org/2013/429",
-      cite: "Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “DupLESS: Server-Aided Encryption for Deduplicated Storage,” IACR Cryptology ePrint Archive, Report 2013/429, 2013",
-      short: "Bellare, Keelveedhi and Ristenpart (2013)",
-      library: "CL317",
-      checkedUtc: "2026-12-13",
-    },
-    ownership: {
-      doi: "10.1145/2046707.2046765",
-      cite: "Shai Halevi, Danny Harnik, Benny Pinkas and Alexandra Shulman-Peleg, “Proofs of ownership in remote storage systems,” Proceedings of the 18th ACM Conference on Computer and Communications Security, 2011, pp. 491–500",
-      short: "Halevi et al. (2011)",
-      library: "EP2011-0207",
-      checkedUtc: "2026-12-13",
-    },
-    voprf: {
-      doi: "10.17487/RFC9497",
-      cite: "A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood, “Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups,” RFC 9497, 2023",
-      short: "RFC 9497 (2023)",
-      library: "CL18902",
-      checkedUtc: "2026-12-13",
-    },
-    distributed: {
-      doi: "10.1145/2664168.2664169",
-      cite: "Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68",
-      short: "Duan (2014)",
-      library: "CL9749",
-      checkedUtc: "2026-12-13",
-    },
+    mle: paperFromList(
+      "https://eprint.iacr.org/2012/631",
+      "Bellare, Keelveedhi and Ristenpart (2012)",
+    ),
+    dupless: paperFromList(
+      "https://eprint.iacr.org/2013/429",
+      "Bellare, Keelveedhi and Ristenpart (2013)",
+    ),
+    voprf: paperFromList("10.17487/RFC9497", "RFC 9497 (2023)"),
   },
   exhibits: {
-    "exhibit-1-heading": [
-      {
-        paper: "mle",
-        why: "Definitions one through four and the security discussion separate message equality from the broader side information a deduplicating service exposes.",
-      },
-    ],
-    "exhibit-2-heading": [
-      {
-        paper: "dupless",
-        why: "Sections three through five introduce the server-aided dictionary boundary and its rate-limiting assumptions.",
-      },
-      {
-        paper: "voprf",
-        why: "Sections two, three and four define the VOPRF messages and proof verification used by this lab’s modern adaptation.",
-      },
-    ],
-    "exhibit-4-heading": [
-      {
-        paper: "ownership",
-        why: "Sections three through five distinguish a proof-of-ownership protocol from a short identifier or an authorization grant.",
-      },
-    ],
-    "exhibit-5-heading": [
-      {
-        paper: "distributed",
-        why: "Sections three through five move trust across multiple key servers while retaining a stated threshold and compromise model.",
-      },
-    ],
     "challenge-local": [
       {
         paper: "mle",
@@ -92,22 +78,14 @@ export const READING_DATA = {
     ],
   },
   labels: {
-    "exhibit-1-heading": "Equal-file comparison",
-    "exhibit-2-heading": "Dictionary pressure",
-    "exhibit-4-heading": "Possession and lifecycle boundaries",
-    "exhibit-5-heading": "Construction and limits",
     "challenge-local": "Challenge: local MLE",
     "challenge-server": "Challenge: server-aided",
   },
 } as const satisfies ReadingData;
 
 export function withReading(
-  id: string,
+  id: keyof typeof READING_DATA.exhibits,
   card: StudentExerciseCard,
 ): StudentExerciseCard {
   return withReadingNotes(READING_DATA, id, card);
-}
-
-export function readingSectionMarkup(): string {
-  return renderReadingSection(READING_DATA);
 }

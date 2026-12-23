@@ -1,15 +1,23 @@
 import { describe, expect, it } from "vitest";
 
+import page from "../index.html?raw";
 import readme from "../README.md?raw";
-import { readingMarkdown } from "crypto-lab-hidden-bit/experiments";
-import { READING_DATA, readingSectionMarkup } from "./reading";
+import main from "./main.ts?raw";
+import { READING_DATA, READING_LIST, withReading } from "./reading";
+import { EXHIBITS } from "./strip";
+
+function generatedBlock(text: string): string {
+  const start = text.indexOf("<!-- BEGIN GENERATED FURTHER READING -->");
+  const end = text.indexOf("<!-- END GENERATED FURTHER READING -->");
+  expect(start).toBeGreaterThan(-1);
+  expect(end).toBeGreaterThan(start);
+  return text.slice(start, end);
+}
 
 describe("Further reading data", () => {
   it("pins three Crossref DOIs and two official ePrint records", () => {
     expect(
-      Object.values(READING_DATA.papers).map((paper) =>
-        "doi" in paper ? paper.doi : paper.url,
-      ),
+      READING_LIST.map((record) => record.doi ?? record.officialSource),
     ).toEqual([
       "https://eprint.iacr.org/2012/631",
       "https://eprint.iacr.org/2013/429",
@@ -17,36 +25,72 @@ describe("Further reading data", () => {
       "10.17487/RFC9497",
       "10.1145/2664168.2664169",
     ]);
+    expect(READING_LIST.map((record) => record.catalogId)).toEqual([
+      "CL541",
+      "CL317",
+      "EP2011-0207",
+      "CL18902",
+      "CL9749",
+    ]);
   });
 
-  it("names real exhibit ids, keeps notes fraction-free and renders matching DOI text", () => {
-    const ids = new Set([
-      "exhibit-1-heading",
-      "exhibit-2-heading",
-      "exhibit-4-heading",
-      "exhibit-5-heading",
-      "challenge-local",
-      "challenge-server",
+  it("names real exhibits, keeps notes fraction-free and renders matching DOI text", () => {
+    for (const { id } of EXHIBITS)
+      expect(main.split(`<section id="${id}"`)).toHaveLength(2);
+    const names = new Set<string>([
+      ...EXHIBITS.map(({ title }) => title),
+      ...Object.values(READING_DATA.labels),
     ]);
-    for (const [id, entries] of Object.entries(READING_DATA.exhibits)) {
-      expect(ids.has(id), id).toBe(true);
-      for (const entry of entries)
-        expect(entry.why).not.toMatch(/\b\d+\.\d+\b/);
-    }
-    const markup = readingSectionMarkup();
-    expect(markup).toContain(">Further reading</h2>");
-    for (const paper of Object.values(READING_DATA.papers)) {
-      if ("doi" in paper) {
-        expect(markup).toContain(`href="https://doi.org/${paper.doi}"`);
-        expect(markup).toContain(`>doi:${paper.doi}</a>`);
+    const block = generatedBlock(page);
+    expect(block).toContain(">Further reading</h2>");
+    for (const record of READING_LIST) {
+      for (const name of record.label.split(", ")) {
+        expect(names.has(name), name).toBe(true);
+        expect(record.note).toContain(`${name}: `);
+      }
+      expect(record.note).not.toMatch(/\b\d+\.\d+\b/);
+      if (record.doi) {
+        expect(block).toContain(`href="https://doi.org/${record.doi}"`);
+        expect(block).toContain(`>doi:${record.doi}</a>`);
       } else {
-        expect(markup).toContain(`href="${paper.url}"`);
-        expect(markup).toContain(">Official source (no DOI)</a>");
+        expect(block).toContain(`href="${record.officialSource}"`);
+        expect(block).toContain(">Official source (no DOI)</a>");
       }
     }
   });
 
   it("keeps the README source list rendered from the same data", () => {
-    expect(readme).toContain(readingMarkdown(READING_DATA).trim());
+    const block = generatedBlock(readme);
+    const items = READING_LIST.map((record) => {
+      const link = record.doi
+        ? `[doi:${record.doi}](https://doi.org/${record.doi})`
+        : `[Official source (no DOI)](${record.officialSource})`;
+      return `- **${record.label}.** ${record.citation} ${link}. ${record.note}`;
+    });
+    expect(block).toContain(items.join("\n"));
+  });
+
+  it("gives each Challenge card the citation, link and note sentence of its reading entries", () => {
+    for (const id of ["challenge-local", "challenge-server"] as const) {
+      const entries = READING_DATA.exhibits[id];
+      const card = withReading(id, {
+        construction: "",
+        game: "",
+        budget: "",
+        predict: "",
+      });
+      expect(card.notes).toHaveLength(entries.length);
+      expect(card.links).toHaveLength(entries.length);
+      entries.forEach(({ paper, why }, index) => {
+        const library = READING_DATA.papers[paper].library;
+        const record = READING_LIST.find((item) => item.catalogId === library)!;
+        expect(why).not.toMatch(/\b\d+\.\d+\b/);
+        expect(card.notes![index]).toBe(`Read: ${record.citation} ${why}`);
+        expect(card.links![index]!.href).toBe(
+          record.doi ? `https://doi.org/${record.doi}` : record.officialSource,
+        );
+        expect(record.note).toContain(`${READING_DATA.labels[id]}: ${why}`);
+      });
+    }
   });
 });

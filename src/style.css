@@ -54,8 +54,9 @@ body {
   outline-offset: 3px;
 }
 
-main,
-footer {
+/* The content column: <main> (inside #app), then Further reading, Related demos
+   and the verse share its left and right edges. */
+.page-column {
   width: min(76rem, calc(100% - 2rem));
   margin-inline: auto;
 }
@@ -123,8 +124,7 @@ footer {
   text-transform: uppercase;
 }
 .scope-banner {
-  max-width: 58rem;
-  margin-bottom: clamp(2rem, 5vw, 4rem);
+  margin-top: 2rem;
   padding: 1rem 1.2rem;
   border-left: 4px solid var(--warning);
   background: #2a2516;
@@ -149,7 +149,86 @@ footer {
   text-decoration: underline;
 }
 
+/* The exhibit strip: a jump menu, one row of equal cells on a desktop and two
+   columns on a phone. --strip-line is the cell boundary: 4.9:1 on the page
+   (3.9:1 at the background glow), 4.5:1 on a cell, 3.8:1 on a hovered cell.
+   Each cell draws its own top and left line; the list draws the right and
+   bottom edge. The cell rules carry #app so they outrank the #app link rules. */
+.exhibit-strip {
+  --strip-line: var(--control-border);
+  margin: 1.25rem 0;
+}
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol > li {
+  display: flex;
+}
+#app .exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.65rem 0.7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.exhibit-strip-num {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+#app .exhibit-strip-item:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+#app .exhibit-strip-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#app .exhibit-strip-item[aria-current="true"] {
+  border-bottom-color: var(--accent);
+}
+@media (max-width: 760px) {
+  .exhibit-strip > ol {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* scroll-margin-top: a strip link lands the exhibit just under the top bar. */
 .exhibit {
+  scroll-margin-top: 5rem;
   padding: clamp(2.8rem, 7vw, 5.5rem) 0;
   border-top: 1px solid var(--line);
 }
@@ -338,14 +417,8 @@ summary {
   cursor: pointer;
   font-weight: 800;
 }
-.scripture-footer {
-  padding: 2rem 0 4rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  text-align: center;
-}
-.challenge-shell {
-  scroll-margin-top: 5rem;
+.related-labs {
+  margin-top: 1.5rem;
 }
 .challenge-loading {
   color: var(--muted);
@@ -376,38 +449,89 @@ summary {
   --text-dim: var(--muted);
   --text-muted: #a9c9be;
 }
-.reading-section {
-  width: min(76rem, calc(100% - 2rem));
-  margin: 0 auto 2rem;
-  padding: clamp(1rem, 3vw, 2rem);
+/* The end of the page: Further reading and Related demos from
+   scripts/reading-sync.mjs, then the verse, in the content column. */
+#further-reading,
+.related-demos,
+.scripture-footer {
+  box-sizing: border-box;
+}
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: 10px;
   background: var(--panel);
+  scroll-margin-top: 5rem;
 }
-.reading-section h2 {
-  font-size: clamp(1.8rem, 5vw, 3.4rem);
+#further-reading h2,
+.related-demos h2 {
+  max-width: none;
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
 }
-.reading-list {
-  margin: 1rem 0 0;
-  padding-left: 1.4rem;
-}
-.reading-list li + li {
-  margin-top: 1rem;
-}
-.reading-refs {
-  display: block;
-  color: var(--accent);
-  font-weight: 800;
-}
-.reading-why {
-  margin: 0.35rem 0 0;
+#further-reading > p {
+  margin: 0 0 0.85rem;
   color: var(--muted);
+  line-height: 1.55;
 }
-.reading-section a {
-  color: #83f2d0;
+#further-reading ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+#further-reading li {
+  line-height: 1.55;
   overflow-wrap: anywhere;
-  text-decoration: underline;
+}
+#further-reading a {
+  color: #83f2d0;
   text-underline-offset: 0.16em;
+}
+#further-reading a:hover {
+  color: #c3ffed;
+}
+.related-demos {
+  margin: 0 0 1.5rem;
+}
+.related-demos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related-demos a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible {
+  border-color: var(--accent);
+  text-decoration: underline;
+}
+.scripture-footer {
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+}
+.scripture-footer p {
+  margin: 0.35rem 0;
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  #further-reading {
+    padding: 1rem 0.9rem 0.85rem;
+  }
 }
 .noscript {
   padding: 1rem;
@@ -478,9 +602,7 @@ summary {
 }
 
 @media (max-width: 430px) {
-  main,
-  footer,
-  .reading-section {
+  .page-column {
     width: min(100% - 1.2rem, 76rem);
   }
 }

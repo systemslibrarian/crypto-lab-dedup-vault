@@ -4,3 +4,5 @@ node_modules
 playwright-report
 test-results
 package-lock.json
+# The shared Further reading generator, kept byte-identical with the other Crypto Lab labs.
+scripts/reading-sync.mjs

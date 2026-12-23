@@ -244,7 +244,50 @@
         run it.
       </p>
     </noscript>
-    <div id="app" tabindex="-1"></div>
+    <!-- The content column: <main> (drawn into #app by src/main.ts), then Further
+         reading, Related demos and the verse, all with the same left and right edges. -->
+    <div class="page-column">
+      <div id="app" tabindex="-1"></div>
+      <!-- The end of the page: Further reading and Related demos, written by
+           scripts/reading-sync.mjs (npm run reading:write) from src/reading.json and
+           src/related.json, then the verse. Prettier leaves this block as written, so
+           npm run reading:check and format:check agree. -->
+      <!-- prettier-ignore -->
+      <div class="page-end">
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Equal-file comparison, Challenge: local MLE.</strong> Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012. <a href="https://eprint.iacr.org/2012/631" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Equal-file comparison: Definitions one through four and the security discussion separate message equality from the broader side information a deduplicating service exposes. Challenge: local MLE: Defines message-locked encryption, where the key is computed from the message itself. So anyone can check each file of a short public list offline.</li>
+      <li><strong>Dictionary pressure, Challenge: server-aided.</strong> Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “DupLESS: Server-Aided Encryption for Deduplicated Storage,” IACR Cryptology ePrint Archive, Report 2013/429, 2013. <a href="https://eprint.iacr.org/2013/429" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Dictionary pressure: Sections three through five introduce the server-aided dictionary boundary and its rate-limiting assumptions. Challenge: server-aided: Gets each file key from a key server through an oblivious PRF, so every guess needs the server&#39;s help.</li>
+      <li><strong>Possession and lifecycle boundaries.</strong> Shai Halevi, Danny Harnik, Benny Pinkas and Alexandra Shulman-Peleg, “Proofs of ownership in remote storage systems,” Proceedings of the 18th ACM Conference on Computer and Communications Security, 2011, pp. 491–500. <a href="https://doi.org/10.1145/2046707.2046765" target="_blank" rel="noopener noreferrer">doi:10.1145/2046707.2046765</a>. Possession and lifecycle boundaries: Sections three through five distinguish a proof-of-ownership protocol from a short identifier or an authorization grant.</li>
+      <li><strong>Dictionary pressure, Challenge: server-aided.</strong> A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood, “Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups,” RFC 9497, 2023. <a href="https://doi.org/10.17487/RFC9497" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC9497</a>. Dictionary pressure: Sections two, three and four define the VOPRF messages and proof verification used by this lab’s modern adaptation. Challenge: server-aided: Defines the VOPRF that the key server runs in this game. The game limits how many VOPRF answers you get.</li>
+      <li><strong>Construction and limits.</strong> Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68. <a href="https://doi.org/10.1145/2664168.2664169" target="_blank" rel="noopener noreferrer">doi:10.1145/2664168.2664169</a>. Construction and limits: Sections three through five move trust across multiple key servers while retaining a stated threshold and compromise model.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">Envelope KMS</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-opaque-gate/">OPAQUE Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-oram-vault/">ORAM Vault</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+    <footer class="scripture-footer">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+    </footer>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

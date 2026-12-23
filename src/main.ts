@@ -23,7 +23,7 @@ import {
   type ComparisonEvidence,
   type DedupMode,
 } from "./model/scenario";
-import { readingSectionMarkup } from "./reading";
+import { exhibitStripMarkup, trackExhibitStrip } from "./strip";
 
 const DEFAULT_FILE = "Campus payroll closes Friday at 17:00.";
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -43,11 +43,9 @@ app.innerHTML = `
       </aside>
     </header>
     <aside class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
-    <div class="scope-banner">
-      <strong>Bounded teaching model.</strong> This browser lab uses real AES-128-CTR, AES-SIV-CMAC-256 (two AES-128 subkeys), SHA-256, and RFC 9497 P256-SHA256 VOPRF computations. It is not a production storage design.
-    </div>
+    ${exhibitStripMarkup()}
 
-    <section class="exhibit" aria-labelledby="exhibit-1-heading">
+    <section id="exhibit-1" class="exhibit" aria-labelledby="exhibit-1-heading">
       <p class="exhibit-number">Exhibit 1</p>
       <h2 id="exhibit-1-heading">Equal file, three encryption choices</h2>
       <p>Upload the exact same bytes as Alice and Bob. Fresh random keys hide ciphertext-byte equality but do not hide length, upload timing, owner/reference activity, or deletion events, and they do not deduplicate. Deterministic local or server-aided derivation makes equal files produce equal data ciphertext, while each owner keeps a distinct authenticated key capsule.</p>
@@ -62,27 +60,27 @@ app.innerHTML = `
       <div id="comparison-output" class="output" data-stale="true"></div>
     </section>
 
-    <section class="exhibit" aria-labelledby="exhibit-2-heading">
+    <section id="exhibit-2" class="exhibit" aria-labelledby="exhibit-2-heading">
       <p class="exhibit-number">Exhibit 2</p>
       <h2 id="exhibit-2-heading">Dictionary pressure and the online boundary</h2>
       <p>Deterministic ciphertext is a confirmation oracle for low-entropy files. A key server moves each guess online. This model accepts only allowlisted principal labels, standing in for an external authentication decision, and applies a per-principal epoch budget. That budget delays guessing only while identity and epoch enforcement hold; other identities, later epochs, or server compromise change the boundary, so it is not a secrecy proof.</p>
       <div id="attack-output" class="output" data-stale="true"></div>
     </section>
 
-    <section class="exhibit" aria-labelledby="exhibit-3-heading">
+    <section id="exhibit-3" class="exhibit" aria-labelledby="exhibit-3-heading">
       <p class="exhibit-number">Exhibit 3</p>
       <h2 id="exhibit-3-heading">Who learns what?</h2>
       <div id="roles-output" class="role-grid output" data-stale="true"></div>
     </section>
 
-    <section class="exhibit" aria-labelledby="exhibit-4-heading">
+    <section id="exhibit-4" class="exhibit" aria-labelledby="exhibit-4-heading">
       <p class="exhibit-number">Exhibit 4</p>
       <h2 id="exhibit-4-heading">Boundaries: possession, authorization, deletion, revocation, rotation</h2>
       <p>A possession response is not an authorization grant. Reference counts determine deletion. Revocation blocks future modeled reads and derivations, not copies already cached. Rotating the VOPRF key changes future derivation but does not rewrite old ciphertext.</p>
       <div id="boundary-output" class="output" data-stale="true"></div>
     </section>
 
-    <section class="exhibit" aria-labelledby="exhibit-5-heading">
+    <section id="exhibit-5" class="exhibit" aria-labelledby="exhibit-5-heading">
       <p class="exhibit-number">Exhibit 5</p>
       <h2 id="exhibit-5-heading">Construction, adaptation, and limits</h2>
       <div class="limitations">
@@ -115,26 +113,24 @@ app.innerHTML = `
           <li><a href="https://eprint.iacr.org/2011/207">Halevi et al., Proofs of Ownership in Remote Storage Systems</a></li>
         </ul>
       </details>
-      <nav class="related-labs" aria-label="Related Crypto Lab lessons">
+      <div class="related-labs">
         <h3>Continue with related labs</h3>
         <ul>
           <li><a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">Envelope KMS</a> — compare randomized envelope encryption, wrapping, rewrapping, and compromise scope.</li>
           <li><a href="https://systemslibrarian.github.io/crypto-lab-opaque-gate/">OPAQUE Gate</a> — inspect a password-authentication protocol with a distinct OPRF role and threat model.</li>
           <li><a href="https://systemslibrarian.github.io/crypto-lab-oram-vault/">ORAM Vault</a> — examine access-pattern leakage that ciphertext confidentiality alone does not hide.</li>
         </ul>
-      </nav>
+      </div>
     </section>
 
     <section id="challenge" class="exhibit challenge-shell" aria-label="Challenge">
       <p class="challenge-loading">The Python Challenge loads when you scroll here.</p>
     </section>
+
+    <div class="scope-banner">
+      <strong>Bounded teaching model.</strong> This browser lab uses real AES-128-CTR, AES-SIV-CMAC-256 (two AES-128 subkeys), SHA-256, and RFC 9497 P256-SHA256 VOPRF computations. It is not a production storage design.
+    </div>
   </main>
-  <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title">
-    ${readingSectionMarkup()}
-  </section>
-  <footer class="scripture-footer">
-    <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
-  </footer>
 `;
 
 function requiredElement<T extends Element>(selector: string): T {
@@ -638,6 +634,16 @@ function routeChallenge(): void {
   ) {
     history.replaceState(null, "", "#challenge");
   }
+  // The Further reading section's old address, kept for shared links.
+  if (location.hash === "#lecture-reading") {
+    history.replaceState(null, "", "#further-reading");
+  }
+  // Mount first: the Challenge sits just above and would push the section away.
+  if (location.hash === "#further-reading") {
+    void mountChallenge().then(() =>
+      requiredElement("#further-reading").scrollIntoView({ block: "start" }),
+    );
+  }
   if (location.hash === "#challenge" || location.hash.startsWith("#share=")) {
     void mountChallenge().then(() =>
       challenge.scrollIntoView({ block: "start" }),
@@ -657,4 +663,5 @@ if ("IntersectionObserver" in window) {
   });
   observer.observe(challenge);
 }
+trackExhibitStrip();
 document.documentElement.dataset.appReady = "true";

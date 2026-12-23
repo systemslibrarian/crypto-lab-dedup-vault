@@ -77,17 +77,17 @@ export const READING_DATA = {
     "challenge-local": [
       {
         paper: "mle",
-        why: "The deterministic MLE formulation explains why every member of a public low-entropy dictionary can be checked offline.",
+        why: "Defines message-locked encryption, where the key is computed from the message itself. So anyone can check each file of a short public list offline.",
       },
     ],
     "challenge-server": [
       {
         paper: "dupless",
-        why: "The server-aided construction motivates moving guesses online without claiming that a finite budget proves secrecy.",
+        why: "Gets each file key from a key server through an oblivious PRF, so every guess needs the server's help.",
       },
       {
         paper: "voprf",
-        why: "The VOPRF core supplies the authoritative browser evaluation while the exercise measures the surrounding request budget.",
+        why: "Defines the VOPRF that the key server runs in this game. The game limits how many VOPRF answers you get.",
       },
     ],
   },

@@ -575,8 +575,11 @@ export async function driveAllStates(
   await expect(page.locator("#run-status")).not.toBeEmpty();
   await scanAt("maximum-length input recomputed into fresh evidence");
 
-  await page.locator("details > summary").click();
-  await expect(page.locator("details[open]")).toHaveCount(1);
+  // Scoped to Exhibit 5: scrolling to it can mount the Challenge panel below,
+  // which brings its own disclosures.
+  const sources = page.locator('section[aria-labelledby="exhibit-5-heading"]');
+  await sources.locator("details > summary").click();
+  await expect(sources.locator("details[open]")).toHaveCount(1);
   await scanAt("primary-source disclosure opened through its summary");
 
   await runButton.hover();
@@ -585,8 +588,8 @@ export async function driveAllStates(
   await page.locator(".cl-topbar .cl-btn").first().hover();
   await scanAt("top-bar control hovered");
 
-  await page.locator("details > summary").focus();
-  await expect(page.locator("details > summary")).toBeFocused();
+  await sources.locator("details > summary").focus();
+  await expect(sources.locator("details > summary")).toBeFocused();
   await scanAt("open disclosure summary focused");
 
   await page.locator('.challenge-callout a[href="#challenge"]').click();

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import messages from "../python/fixtures/messages.json" with { type: "json" };
+
 async function enter(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./#challenge");
@@ -110,7 +112,7 @@ test.describe("Python Challenge", () => {
       /exact stored file recovered/i,
     );
     await expect(page.locator("#student-stat-explanation")).toContainText(
-      "all eight checks",
+      "a program that tests every file finds it in every game",
     );
   });
 
@@ -124,7 +126,7 @@ test.describe("Python Challenge", () => {
     expect(wins).toBeGreaterThanOrEqual(3);
     expect(wins).toBeLessThanOrEqual(27);
     await expect(page.locator("#student-stat-explanation")).toContainText(
-      "three in eight",
+      "Testing 3 files and then giving up wins 3 games in 8",
     );
     await expect(page.locator("#student-trial")).toContainText(
       /stored file (not )?recovered/i,
@@ -224,6 +226,59 @@ test.describe("Python Challenge", () => {
     await expect(page.locator("#student-share-status")).toContainText(
       "too long to share as a link",
     );
+  });
+
+  test("misuse of the oracle ends the game with the kit's words, and bytearray works as in the kit", async ({
+    page,
+  }) => {
+    await enter(page);
+    const errorCases = [
+      [
+        "challenge-local",
+        'def recover(oracle) -> bytes:\n    oracle.test(b"x" * 32)\n    return b""\n',
+        messages.testNotMember,
+      ],
+      [
+        "challenge-local",
+        'def recover(oracle) -> bytes:\n    oracle.test("payroll")\n    return b""\n',
+        messages.testNotBytes,
+      ],
+      [
+        "challenge-local",
+        'def recover(oracle) -> bytes:\n    oracle.info(None)\n    oracle.info(None)\n    return b""\n',
+        messages.publicLimit,
+      ],
+      [
+        "challenge-server",
+        'def recover(oracle) -> bytes:\n    files = oracle.info(None)["dictionary"]\n    for c in files:\n        try:\n            oracle.test(c)\n        except Exception:\n            pass\n    return files[0]\n',
+        messages.overBudget.replace("{budget}", "4").replace("{call}", "5"),
+      ],
+      [
+        "challenge-local",
+        'def recover(oracle) -> bytes:\n    return b"x"\n',
+        messages.returnLength,
+      ],
+    ] as const;
+    for (const [exercise, source, message] of errorCases) {
+      await page.locator("#student-exercise").selectOption(exercise);
+      await page.locator("#student-code").fill(source);
+      await page.locator("#student-run").click();
+      await expect(page.locator("#student-state")).toHaveAttribute(
+        "data-state",
+        "error",
+        { timeout: 180_000 },
+      );
+      await expect(page.locator("#student-state")).toContainText(message);
+      await expect(page.locator("#student-completed")).toHaveText("0");
+      await expect(page.locator("#student-wins")).toHaveText("0");
+    }
+    await page.locator("#student-exercise").selectOption("challenge-local");
+    await page
+      .locator("#student-code")
+      .fill(
+        'def recover(oracle) -> bytes:\n    for c in oracle.info(None)["dictionary"]:\n        if oracle.test(bytearray(c))["status"] == "match":\n            return bytearray(c)\n    return b""\n',
+      );
+    expect(await runBatch(page, 10)).toBe(10);
   });
 
   test("runtime-load failure names the cause, links the kit, and recovers", async ({

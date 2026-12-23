@@ -350,6 +350,23 @@ summary {
 .challenge-loading {
   color: var(--muted);
 }
+#challenge.student-workspace {
+  margin-block: clamp(2.8rem, 7vw, 5.5rem);
+  padding: clamp(0.85rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+@media (max-width: 480px) {
+  #challenge.student-workspace {
+    padding-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
 .student-workspace {
   --surface: var(--panel);
   --surface-2: var(--background);

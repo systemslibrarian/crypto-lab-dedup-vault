@@ -19,23 +19,22 @@ export const PYTHON_SOLUTION = solution;
 
 const shared = {
   inputHint:
-    "Return the exact 32-byte target candidate, or empty bytes when the budget ends without recovery.",
+    'Return the stored file as 32 bytes, or b"" (empty bytes) if you did not find it.',
   apiHint:
-    "Call info(None) once for the copied public dictionary, mode and budget. test(candidate) accepts exact dictionary bytes and returns a status plus remaining budget.",
+    'oracle.info(None) returns the mode, the dictionary (8 files, 32 bytes each), your budget and the calls remaining; call it once. oracle.test(candidate) takes one file from the dictionary and returns {"status": ..., "remaining": ...}. The status is "match" or "no-match"; in server-aided mode a 4th call returns "rate-limited".',
   starter: "function recover() { return new Uint8Array(); }",
   python: {
     starter: PYTHON_STARTER,
     apiHint:
-      'def recover(oracle) -> bytes calls oracle.info(None), tests public candidate bytes and returns the matched candidate or b"".',
+      'def recover(oracle) -> bytes: call oracle.info(None) once, test files with oracle.test(candidate), and return the stored file or b"".',
   },
   worked: {
     source: "function recover() { return new Uint8Array(); }",
     pythonSource: PYTHON_SOLUTION,
-    title: "Enumerate within the declared budget",
-    prediction:
-      "Local MLE recovers every target; the fixed-order server strategy recovers exactly three of eight uniformly selected targets.",
+    title: "Test the dictionary files in order",
+    prediction: `Local MLE: wins every game (100%), because all ${DICTIONARY_SIZE} files can be tested. Server-aided: wins 3 of 8 games (37.5%), because only the first ${SERVER_QUERY_BUDGET} files can be tested.`,
     explanation:
-      "The same loop has two outcomes because local deterministic equality is available for the whole dictionary, while the server-aided oracle evaluates only the first three guesses in an epoch.",
+      "The ciphertext depends only on the file. So if you encrypt a guess and get the stored ciphertext, the guess is the stored file. With local keys, anyone can compute the key from a guess, so every file in a short public list can be tested, and the loop always finds the stored file. With server-aided keys, the same test needs the key server, which answers only three times. The same loop now finds the file only when it is one of the first three files. One blind guess among the other five after three misses raises this to 4 games in 8 (3/8 + 5/8 × 1/5), and no program can do better with three answers. This slows guessing down. It does not make a file from a short public list secret.",
   },
 } as const;
 
@@ -44,23 +43,22 @@ const exercises: StudentExercise<Uint8Array>[] = [
     id: "challenge-local",
     label: "Local MLE: offline dictionary",
     description:
-      "Enumerate all eight public files against deterministic local message-locked encryption.",
+      "Local message-locked encryption: the key is computed from the file itself, with no secret. Anyone can encrypt a guess and compare, so every guess can be tested without asking anyone.",
     ...shared,
     metric: {
       kind: "recovery",
-      explanation:
-        "Each trial uniformly samples a fresh target from eight same-length public files. Local MLE permits all eight checks, so complete enumeration has exact success probability one.",
+      explanation: `Each game picks the stored file at random from ${DICTIONARY_SIZE} public files, each with the same chance. With ${LOCAL_QUERY_BUDGET} test calls, a program that tests every file finds it in every game. One blind guess wins 1 game in 8.`,
     },
     card: withReading("challenge-local", {
       construction:
-        "The lab’s existing first128(SHA-256(P ∥ file)) key derivation and AES-128-CTR data ciphertext",
-      game: "Identify the exact stored file from a copied eight-file same-length dictionary.",
-      budget: `${LOCAL_QUERY_BUDGET} candidate checks; nonmembers, malformed bytes and extra calls fail closed.`,
+        "key = first128(SHA-256(P ∥ file)), where P is a public 16-byte value; ciphertext = AES-128-CTR(key, counter 0, file). The same file always gives the same ciphertext.",
+      game: `The vault stores one of ${DICTIONARY_SIZE} public 32-byte files. test(candidate) encrypts your guess in the same way and tells you whether the result equals the stored ciphertext. Each call stands for a check that an attacker can do alone, offline.`,
+      budget: `${LOCAL_QUERY_BUDGET} test calls, one for each file. A 9th call, a file that is not in the dictionary, or a value that is not bytes ends the game as an error.`,
       predict:
-        "Complete enumeration succeeds on every target. One uniformly random blind candidate succeeds with probability one in eight.",
+        "How often does a program that tests every file win? How often does one blind guess, with no test call, win?",
       notes: [
-        "This is a conditional result for the disclosed low-entropy dictionary, not a claim that every file is guessable.",
-        "Upload timing, reference counts and deletion events can reveal metadata beyond ciphertext equality and length.",
+        "This works because the list of possible files is short and public. A file that an attacker cannot guess is not found this way.",
+        "A storage service also sees file length, upload time, reference counts and deletions. This game does not use them.",
       ],
     }),
     createGame: () => createDictionaryRecoveryGame("local-mle"),
@@ -69,22 +67,22 @@ const exercises: StudentExercise<Uint8Array>[] = [
     id: "challenge-server",
     label: "Server-aided: three online guesses",
     description:
-      "Use the same attack under a fresh VOPRF server key and a three-evaluation principal/epoch budget.",
+      "Server-aided encryption: the key comes from a key server that holds a secret key. Every test of a guess needs one answer from the server, and the server answers only three times.",
     ...shared,
     metric: {
       kind: "recovery",
-      explanation: `Each trial uniformly samples a fresh target from ${DICTIONARY_SIZE} files and a fresh VOPRF server key. A fixed-order three-guess strategy has exact success probability three in eight.`,
+      explanation: `Each game picks the stored file at random from ${DICTIONARY_SIZE} public files and makes a new server key. Testing ${SERVER_QUERY_BUDGET} files and then giving up wins 3 games in 8.`,
     },
     card: withReading("challenge-server", {
       construction:
-        "The lab’s existing RFC 9497 P256-SHA256 VOPRF adaptation and deterministic AES-128-CTR equality check",
-      game: "Recover the exact target before the modeled principal’s epoch budget is exhausted.",
-      budget: `${SERVER_QUERY_BUDGET} evaluated guesses; a fourth test call returns rate-limited without an evaluation.`,
+        "key = first128(VOPRF output for the file), from the RFC 9497 P256-SHA256 VOPRF with the server's secret key; ciphertext = AES-128-CTR(key, counter 0, file).",
+      game: `The same ${DICTIONARY_SIZE} files and the same test(candidate). Now each test call needs one VOPRF answer from the key server, and the server answers ${SERVER_QUERY_BUDGET} times for you in this game.`,
+      budget: `${SERVER_QUERY_BUDGET} test calls are answered. The 4th call returns "rate-limited" and tests nothing. A 5th call ends the game as an error.`,
       predict:
-        "The fixed-order enumerator succeeds on exactly three of eight uniformly selected targets. A blind candidate succeeds with probability one in eight.",
+        "What success rate do you expect for the same program now? Can a program do better than testing three files and then giving up?",
       notes: [
-        "The browser creates a fresh authoritative VOPRF key and epoch for every trial; no secret server key crosses the Worker bridge.",
-        "The per-principal budget delays online guessing only while identity and epoch enforcement hold. It is not a secrecy proof.",
+        "Every game has a new VOPRF secret key. It stays in the page, outside your Python program.",
+        "The limit holds only while the server can tell users and time periods apart. More accounts, a later time period or a stolen server key give more guesses. The limit slows guessing down; it does not make the file secret.",
       ],
     }),
     createGame: () => createDictionaryRecoveryGame("server-aided"),
@@ -100,26 +98,27 @@ export function mountDedupVaultChallenge(panel: HTMLElement): void {
     level: "Advanced",
     heading: "Challenge",
     kicker: "STUDENT-WRITTEN PYTHON",
-    goal: "Write Python that confirms which public candidate file the vault stored, then measure what the online budget changes.",
+    goal: "Write a Python program that finds which file from a short public list the vault stored, and measure how a key server's limit on guesses changes your success.",
     intro:
-      "Deterministic encrypted deduplication turns equality into a way to confirm low-entropy guesses. Your program searches the same public files first with local message-locked encryption and then behind a server-aided request budget. The measured difference shows how moving guesses online can slow recovery without turning a small dictionary into a secret.",
+      "In message-locked encryption, the key is made from the file itself. So the same file always gives the same ciphertext, and a guess can be tested: encrypt it and compare. Your program gets a public list of eight possible files, and the vault stores one of them. First the keys are local, so every guess can be tested. Then the keys come from a key server that answers only three times.",
     rules:
-      "Each trial uniformly selects one of eight same-length public byte strings. Call info(None) once, submit only exact dictionary members to test(candidate), and return the matched 32-byte value. Return empty bytes if the available checks end without a match. Local mode allows eight evaluations; server-aided mode permits three and returns rate-limited on a fourth call.",
+      'Each game picks one of the eight files at random. All eight are public, and each is exactly 32 bytes. Call oracle.info(None) once. Call oracle.test(candidate) only with a file from the dictionary. Return the stored file, or b"" if you did not find it. Local MLE answers 8 test calls. Server-aided answers 3 test calls; the 4th returns "rate-limited", and a 5th ends the game. A second info call, a file that is not in the dictionary, or an error in your program also ends the game as an error, never as a win.',
     runtimeHint:
-      "Python runs in an isolated Worker with an external deadline. The target ciphertext and fresh VOPRF server key remain in the browser; only the public dictionary and match, no-match or rate-limited replies cross the bridge.",
+      "Your Python runs in a separate sandbox in this page, with 4 seconds for each game. The stored file, its ciphertext and the server key stay outside it. Your program sees only the dictionary and the replies of test.",
     traceHint:
-      "The transcript records public candidate bytes and status replies. It never records the hidden target index or VOPRF secret key.",
+      "After a run, the calls of the last game are listed: the files that you tested and the replies. The stored file and the server key are never shown.",
     languages: ["python"],
     classroom: {
       title: "A classroom experiment",
       steps: [
-        "Derive the one-in-eight blind-candidate baseline.",
-        "Run complete local enumeration and explain its exact success.",
-        "Run the same fixed ordering with three server evaluations.",
-        "Explain which identity, epoch and compromise assumptions the budget needs.",
+        "Before you run anything, compute how often one blind guess wins (1 in 8).",
+        "Run the worked loop in Local MLE mode and explain why it wins every game.",
+        "Run the same loop in Server-aided mode and compare the result with 3 in 8.",
+        "Change the program so that it makes one blind guess after three misses. Predict the new success rate, then measure it.",
+        "Name one way an attacker could get more than three guesses: more accounts, a later time period, or a stolen server key.",
       ],
       handIn:
-        "Submit the Python source, run identifier, successes and interval for both modes, plus one sentence explaining why three online guesses delay recovery but do not prove secrecy.",
+        "Your Python program, the wins, games and interval for both modes, and one sentence on why three online guesses slow the attack down but do not make the file secret.",
     },
     defaultTrials: 20,
     maxTrials: 200,

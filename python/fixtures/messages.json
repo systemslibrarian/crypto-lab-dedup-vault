@@ -1,0 +1,17 @@
+{
+  "source": "Every text a student can see from this game. The page game (src/challenge/dictionary-recovery.ts) and the kit (python/oracle.py) both read this file; the last three texts are the shared game kit's own and are checked against the page by src/challenge/dictionary-recovery.test.ts.",
+  "infoArgument": "Call info(None).",
+  "testNotBytes": "test(candidate) requires bytes from the public dictionary.",
+  "testNotMember": "test(candidate) accepts only an exact member of the public dictionary.",
+  "returnNotBytes": "recover(oracle) must return bytes, not a list, text or number.",
+  "returnLength": "recover(oracle) must return one exact 32-byte dictionary value, or empty bytes when no value was recovered.",
+  "wonTitle": "Exact stored file recovered",
+  "lostTitle": "Stored file not recovered",
+  "wonDetail": "You returned the exact file that the vault stored in this game.",
+  "emptyDetail": "You returned empty bytes, so no file was recovered in this game.",
+  "wrongDetail": "You returned a file from the dictionary, but not the one that the vault stored in this game.",
+  "outsideDetail": "The 32 bytes that you returned are not one of the dictionary files.",
+  "ended": "This game has ended. Start a fresh game.",
+  "publicLimit": "This game allows at most 1 calls to its public helper oracles.",
+  "overBudget": "Over budget: this game allows {budget} oracle calls, and your program made call number {call} (oracle.test). The game ends as an error, never a win."
+}

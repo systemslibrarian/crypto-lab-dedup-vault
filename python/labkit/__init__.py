@@ -1,3 +1,1 @@
-from .helpers import blocks, complement, concat, equal, hex, xor
-
-__all__ = ["hex", "bytes", "xor", "blocks", "concat", "equal", "complement"]
+"""Shared parts of the take-home kit. You do not need to read these to do the exercises."""

@@ -4,6 +4,7 @@ import {
   type WireValue,
 } from "crypto-lab-hidden-bit/experiments";
 
+import messages from "../../python/fixtures/messages.json";
 import { deriveLocalDataKey, encryptData } from "../crypto/aes";
 import { copyBytes, equalBytes, utf8 } from "../crypto/bytes";
 import { deriveServerDataKey, VoprfKeyServer } from "../crypto/voprf";
@@ -53,14 +54,10 @@ function candidateIndex(value: Uint8Array): number {
 
 function parseRecovery(raw: unknown): Uint8Array {
   if (!(raw instanceof Uint8Array)) {
-    throw new TypeError(
-      "recover(oracle) must return bytes, not a list, text or number.",
-    );
+    throw new TypeError(messages.returnNotBytes);
   }
   if (raw.length !== 0 && raw.length !== 32) {
-    throw new TypeError(
-      "recover(oracle) must return one exact 32-byte dictionary value, or empty bytes when no value was recovered.",
-    );
+    throw new TypeError(messages.returnLength);
   }
   return raw.slice();
 }
@@ -109,7 +106,7 @@ export function createDictionaryRecoveryGame(
       info: {
         counted: false,
         run(argument): WireValue {
-          if (argument !== null) throw new TypeError("Call info(None).");
+          if (argument !== null) throw new TypeError(messages.infoArgument);
           return {
             mode,
             dictionary: CANDIDATE_BYTES.map(copyBytes),
@@ -122,15 +119,11 @@ export function createDictionaryRecoveryGame(
         counted: true,
         run(argument): WireValue {
           if (!(argument instanceof Uint8Array)) {
-            throw new TypeError(
-              "test(candidate) requires bytes from the public dictionary.",
-            );
+            throw new TypeError(messages.testNotBytes);
           }
           const guessIndex = candidateIndex(argument);
           if (guessIndex < 0) {
-            throw new TypeError(
-              "test(candidate) accepts only an exact member of the public dictionary.",
-            );
+            throw new TypeError(messages.testNotMember);
           }
           testCalls += 1;
           if (mode === "local-mle") {
@@ -178,12 +171,14 @@ export function createDictionaryRecoveryGame(
       const won = returnedCandidate && exactTarget;
       return {
         won,
-        title: won
-          ? "Exact stored file recovered"
-          : "Stored file not recovered",
+        title: won ? messages.wonTitle : messages.lostTitle,
         detail: won
-          ? "The returned bytes are the exact target selected for this fresh trial."
-          : "Return the exact target dictionary bytes; empty bytes record that this trial was not recovered.",
+          ? messages.wonDetail
+          : candidate.length === 0
+            ? messages.emptyDetail
+            : returnedCandidate
+              ? messages.wrongDetail
+              : messages.outsideDetail,
         record: {
           mode,
           returned_index: returnedCandidate ? candidateIndex(candidate) : -1,

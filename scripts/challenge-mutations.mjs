@@ -53,6 +53,79 @@ const cases = [
     after: "const won = returnedCandidate || exactTarget;",
     owner: "accepts only the exact returned dictionary bytes",
   },
+  {
+    name: "local game answers a ninth test call",
+    before:
+      'budget: mode === "local-mle" ? LOCAL_BUDGET : SERVER_REFUSAL_CALL,',
+    after:
+      'budget: mode === "local-mle" ? LOCAL_BUDGET + 1 : SERVER_REFUSAL_CALL,',
+    owner: "refuses a ninth local test call as an error, never a win",
+  },
+  {
+    name: "server game answers a fifth test call",
+    before: "const SERVER_REFUSAL_CALL = SERVER_BUDGET + 1;",
+    after: "const SERVER_REFUSAL_CALL = SERVER_BUDGET + 2;",
+    owner:
+      "fails closed on nonmembers, wrong return schemas and excess server queries",
+  },
+  {
+    name: "info may be called twice",
+    before: "publicLimit: 1,",
+    after: "publicLimit: 2,",
+    owner: "info answers once, only to None, and discloses only public values",
+  },
+  {
+    name: "info accepts an argument other than None",
+    before:
+      "if (argument !== null) throw new TypeError(messages.infoArgument);",
+    after:
+      "if (argument === undefined) throw new TypeError(messages.infoArgument);",
+    owner: "info answers once, only to None, and discloses only public values",
+  },
+  {
+    name: "info discloses the stored file",
+    before: "mode,\n            dictionary: CANDIDATE_BYTES.map(copyBytes),",
+    after:
+      "mode,\n            stored: copyBytes(target),\n            dictionary: CANDIDATE_BYTES.map(copyBytes),",
+    owner: "info answers once, only to None, and discloses only public values",
+  },
+  {
+    name: "test accepts a plain array of byte values",
+    before:
+      "if (!(argument instanceof Uint8Array)) {\n            throw new TypeError(messages.testNotBytes);",
+    after:
+      "if (Array.isArray(argument)) argument = Uint8Array.from(argument);\n          if (!(argument instanceof Uint8Array)) {\n            throw new TypeError(messages.testNotBytes);",
+    owner: "refuses arrays, text and non-members before any evaluation",
+  },
+  {
+    name: "returned arrays are judged as bytes",
+    before:
+      "if (!(raw instanceof Uint8Array)) {\n    throw new TypeError(messages.returnNotBytes);\n  }\n  if (raw.length !== 0 && raw.length !== 32) {\n    throw new TypeError(messages.returnLength);\n  }\n  return raw.slice();",
+    after:
+      "if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {\n    throw new TypeError(messages.returnNotBytes);\n  }\n  if (raw.length !== 0 && raw.length !== 32) {\n    throw new TypeError(messages.returnLength);\n  }\n  return Uint8Array.from(raw as ArrayLike<number>);",
+    owner:
+      "fails closed on nonmembers, wrong return schemas and excess server queries",
+  },
+  {
+    name: "returned bytes of any short length are judged",
+    before: "if (raw.length !== 0 && raw.length !== 32) {",
+    after: "if (raw.length > 32) {",
+    owner:
+      "fails closed on nonmembers, wrong return schemas and excess server queries",
+  },
+  {
+    name: "the stored file is always the first one",
+    before: "if (word < ceiling) return word % limit;",
+    after: "if (word < ceiling) return 0;",
+    owner:
+      "draws a fresh uniform target with crypto.getRandomValues in every game",
+  },
+  {
+    name: "a wrong dictionary file gets the wrong explanation",
+    before: "? messages.wrongDetail",
+    after: "? messages.outsideDetail",
+    owner: "explains every result in its own words",
+  },
 ];
 
 function run(command, args, timeout = 300_000) {

@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import fixture from "../../python/fixtures/dictionary-game.json";
+import messages from "../../python/fixtures/messages.json";
 import starterFile from "../../python/starters/recover.py?raw";
 import solutionFile from "../../python/solutions/enumerate.py?raw";
 import { deriveLocalDataKey, publicParameter } from "../crypto/aes";
@@ -38,6 +39,19 @@ async function enumerate(mode: "local-mle" | "server-aided", target: number) {
   return game.finish(game.parseResult(answer));
 }
 
+/** The index of the stored file in one game made with the page's own random source. */
+async function enumerateFresh(): Promise<number> {
+  const game = createDictionaryRecoveryGame("local-mle");
+  for (const [index, candidate] of dictionaryCandidates().entries()) {
+    const reply = (await game.oracles.test(candidate)) as { status: string };
+    if (reply.status === "match") {
+      await game.finish(game.parseResult(candidate));
+      return index;
+    }
+  }
+  throw new Error("no file matched");
+}
+
 describe("Dedup Vault dictionary recovery Challenge", () => {
   it("reproduces the independent local-MLE fixture and public dictionary", () => {
     expect(bytesToHex(publicParameter())).toBe(fixture.publicParameterHex);
@@ -51,6 +65,7 @@ describe("Dedup Vault dictionary recovery Challenge", () => {
       fixture.localDataKeyHex,
     );
     expect(target).toHaveLength(32);
+    expect(fixture.serverBudget).toBe(SERVER_QUERY_BUDGET);
   });
 
   it("lets the complete local enumerator recover every one of eight targets", async () => {
@@ -128,6 +143,114 @@ describe("Dedup Vault dictionary recovery Challenge", () => {
     await expect(limited.oracles.test(candidates[4]!)).rejects.toThrow(
       /Over budget/,
     );
+  });
+
+  it("info answers once, only to None, and discloses only public values", async () => {
+    for (const [mode, budget] of [
+      ["local-mle", 8],
+      ["server-aided", 3],
+    ] as const) {
+      const game = createDictionaryRecoveryGame(mode, platform(4));
+      expect(await game.oracles.info(null)).toEqual({
+        mode,
+        dictionary: dictionaryCandidates(),
+        budget,
+        remaining: budget,
+      });
+      await expect(game.oracles.info(null)).rejects.toThrow(
+        messages.publicLimit,
+      );
+      await expect(
+        game.oracles.test(dictionaryCandidates()[4]!),
+      ).rejects.toThrow(messages.ended);
+    }
+    for (const argument of [undefined, [], "None", 0]) {
+      const game = createDictionaryRecoveryGame("local-mle", platform(0));
+      await expect(game.oracles.info(argument)).rejects.toThrow(
+        messages.infoArgument,
+      );
+    }
+  });
+
+  it("refuses a ninth local test call as an error, never a win", async () => {
+    const game = createDictionaryRecoveryGame("local-mle", platform(7));
+    const replies = [];
+    for (const candidate of dictionaryCandidates()) {
+      replies.push(await game.oracles.test(candidate));
+    }
+    expect(replies).toEqual(
+      [7, 6, 5, 4, 3, 2, 1, 0].map((remaining, index) => ({
+        status: index === 7 ? "match" : "no-match",
+        remaining,
+      })),
+    );
+    await expect(game.oracles.test(dictionaryCandidates()[7]!)).rejects.toThrow(
+      messages.overBudget.replace("{budget}", "8").replace("{call}", "9"),
+    );
+    await expect(
+      game.finish(game.parseResult(dictionaryCandidates()[7]!)),
+    ).rejects.toThrow(messages.ended);
+  });
+
+  it("refuses arrays, text and non-members before any evaluation", async () => {
+    const member = dictionaryCandidates()[2]!;
+    for (const argument of [[...member], "text", null, [member]]) {
+      const game = createDictionaryRecoveryGame("local-mle", platform(2));
+      await expect(game.oracles.test(argument)).rejects.toThrow(
+        messages.testNotBytes,
+      );
+    }
+    for (const argument of [
+      new Uint8Array(32),
+      member.slice(0, 31),
+      new Uint8Array([...member, 32]),
+    ]) {
+      const game = createDictionaryRecoveryGame("server-aided", platform(2));
+      await expect(game.oracles.test(argument)).rejects.toThrow(
+        messages.testNotMember,
+      );
+    }
+  });
+
+  it("explains every result in its own words", async () => {
+    const candidates = dictionaryCandidates();
+    for (const [answer, won, title, detail] of [
+      [candidates[2]!, true, messages.wonTitle, messages.wonDetail],
+      [new Uint8Array(), false, messages.lostTitle, messages.emptyDetail],
+      [candidates[3]!, false, messages.lostTitle, messages.wrongDetail],
+      [new Uint8Array(32), false, messages.lostTitle, messages.outsideDetail],
+    ] as const) {
+      const game = createDictionaryRecoveryGame("local-mle", platform(2));
+      expect(await game.finish(game.parseResult(answer))).toMatchObject({
+        won,
+        title,
+        detail,
+      });
+    }
+    const schema = createDictionaryRecoveryGame("local-mle", platform(2));
+    expect(() => schema.parseResult("text")).toThrow(messages.returnNotBytes);
+    expect(() => schema.parseResult(new Uint8Array(33))).toThrow(
+      messages.returnLength,
+    );
+  });
+
+  it("draws a fresh uniform target with crypto.getRandomValues in every game", async () => {
+    const spy = vi.spyOn(globalThis.crypto, "getRandomValues");
+    const counts = new Array<number>(DICTIONARY_SIZE).fill(0);
+    try {
+      for (let game = 0; game < 400; game += 1) {
+        const outcome = await enumerateFresh();
+        counts[outcome] = (counts[outcome] ?? 0) + 1;
+      }
+      expect(spy).toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+    // Expected 50 per file; 20 and 80 are 4.5 standard deviations away.
+    for (const count of counts) {
+      expect(count).toBeGreaterThanOrEqual(20);
+      expect(count).toBeLessThanOrEqual(80);
+    }
   });
 
   it("copies public dictionary bytes and keeps browser sources identical to the kit", async () => {

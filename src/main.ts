@@ -126,7 +126,7 @@ app.innerHTML = `
     </section>
 
     <section id="challenge" class="exhibit challenge-shell" aria-label="Challenge">
-      <p class="challenge-loading">Open this section to load the Python Challenge.</p>
+      <p class="challenge-loading">The Python Challenge loads when you scroll here.</p>
     </section>
   </main>
   <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title">
@@ -617,6 +617,15 @@ function mountChallenge(): Promise<void> {
     ({ mountDedupVaultChallenge }) => {
       challenge.replaceChildren();
       mountDedupVaultChallenge(challenge);
+    },
+    () => {
+      challengeMount = undefined;
+      const alert = document.createElement("p");
+      alert.className = "challenge-loading";
+      alert.setAttribute("role", "alert");
+      alert.textContent =
+        "The Challenge could not be loaded. Check your connection, then reload the page.";
+      challenge.replaceChildren(alert);
     },
   );
   return challengeMount;

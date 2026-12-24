@@ -14,7 +14,8 @@ export interface ReadingRecord {
   readonly label: string;
   readonly citation: string;
   readonly doi: string | null;
-  readonly catalogId: string | null;
+  /** Left out when the paper is not in the Master Catalog. */
+  readonly catalogId?: string | null;
   readonly checkedUtc: string;
   readonly officialSource?: string;
   readonly linkLabel?: string;

@@ -1,5 +1,12 @@
 [
   {
+    "label": "Equal-file comparison",
+    "citation": "John R. Douceur, Atul Adya, William J. Bolosky, Dan Simon and Marvin Theimer, “Reclaiming space from duplicate files in a serverless distributed file system,” Proceedings of the 22nd International Conference on Distributed Computing Systems (ICDCS 2002), 2002, pp. 617–624.",
+    "doi": "10.1109/ICDCS.2002.1022312",
+    "checkedUtc": "2026-12-24",
+    "note": "Equal-file comparison: Presents convergent encryption, which lets duplicate files be coalesced into the space of a single file even when different users encrypt them with their own keys; this lab’s local MLE mode follows that convergent-encryption formula."
+  },
+  {
     "label": "Equal-file comparison, Challenge: local MLE",
     "citation": "Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012.",
     "doi": null,
@@ -20,6 +27,21 @@
     "catalogId": "CL317",
     "checkedUtc": "2026-12-13",
     "note": "Dictionary pressure: Sections three through five introduce the server-aided dictionary boundary and its rate-limiting assumptions. Challenge: server-aided: Gets each file key from a key server through an oblivious PRF, so every guess needs the server's help."
+  },
+  {
+    "label": "Construction and limits",
+    "citation": "Phillip Rogaway and Thomas Shrimpton, “A Provable-Security Treatment of the Key-Wrap Problem,” Advances in Cryptology – EUROCRYPT 2006, Lecture Notes in Computer Science 4004, 2006, pp. 373–390.",
+    "doi": "10.1007/11761679_23",
+    "catalogId": "EP2006-0221",
+    "checkedUtc": "2026-12-24",
+    "note": "Construction and limits: Gives a provable-security treatment of the key-wrap problem, the job this lab’s per-user AES-SIV capsules do when they wrap each owner’s data key."
+  },
+  {
+    "label": "Equal-file comparison",
+    "citation": "Danny Harnik, Benny Pinkas and Alexandra Shulman-Peleg, “Side Channels in Cloud Services: Deduplication in Cloud Storage,” IEEE Security & Privacy, vol. 8, no. 6, 2010, pp. 40–47.",
+    "doi": "10.1109/MSP.2010.187",
+    "checkedUtc": "2026-12-24",
+    "note": "Equal-file comparison: Shows that cross-user deduplication in cloud storage is a side channel with serious privacy implications and describes simple mechanisms that greatly reduce the risk of data leakage, the leakage that Exhibits 1 to 3 and the Challenge measure for encrypted deduplication."
   },
   {
     "label": "Possession and lifecycle boundaries",

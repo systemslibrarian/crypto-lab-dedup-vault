@@ -15,22 +15,39 @@ function generatedBlock(text: string): string {
 }
 
 describe("Further reading data", () => {
-  it("pins three Crossref DOIs and two official ePrint records", () => {
+  it("pins six DOIs and two official ePrint records", () => {
     expect(
       READING_LIST.map((record) => record.doi ?? record.officialSource),
     ).toEqual([
+      "10.1109/ICDCS.2002.1022312",
       "https://eprint.iacr.org/2012/631",
       "https://eprint.iacr.org/2013/429",
+      "10.1007/11761679_23",
+      "10.1109/MSP.2010.187",
       "10.1145/2046707.2046765",
       "10.17487/RFC9497",
       "10.1145/2664168.2664169",
     ]);
     expect(READING_LIST.map((record) => record.catalogId)).toEqual([
+      // The two entries without an id are not in the Master Catalog.
+      undefined,
       "CL541",
       "CL317",
+      "EP2006-0221",
+      undefined,
       "EP2011-0207",
       "CL18902",
       "CL9749",
+    ]);
+    expect(READING_LIST.map((record) => record.checkedUtc)).toEqual([
+      "2026-12-24",
+      "2026-12-13",
+      "2026-12-13",
+      "2026-12-24",
+      "2026-12-24",
+      "2026-12-13",
+      "2026-12-13",
+      "2026-12-13",
     ]);
   });
 

@@ -131,9 +131,11 @@ body {
 }
 
 .challenge-callout {
-  margin: 0 0 1rem;
+  /* The values the Challenge's own stylesheet sets when it loads, so the box keeps its size. */
+  margin: 0.75rem 0 1rem;
+  padding: 0.65rem 1rem;
   border: 1px solid var(--accent);
-  border-radius: 0.75rem;
+  border-radius: 0.4rem;
   background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 .challenge-callout a {
@@ -231,6 +233,10 @@ body {
   scroll-margin-top: 5rem;
   padding: clamp(2.8rem, 7vw, 5.5rem) 0;
   border-top: 1px solid var(--line);
+}
+/* The strip's own margin already sets the first exhibit apart. */
+.exhibit-strip + .exhibit {
+  padding-top: 1.25rem;
 }
 h2 {
   margin: 0.2rem 0 1rem;
@@ -426,7 +432,7 @@ summary {
 /* The margin is there before the Challenge loads, so that loading it does not push the section down
    from where a link has just landed it. */
 #challenge {
-  margin-block: clamp(2.8rem, 7vw, 5.5rem);
+  margin-block: clamp(2.8rem, 7vw, 5.5rem) 2rem;
 }
 #challenge.student-workspace {
   padding: clamp(0.85rem, 2.5vw, 1.5rem);
@@ -550,6 +556,7 @@ summary {
     display: block;
   }
   table,
+  caption,
   thead,
   tbody,
   tr,

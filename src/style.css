@@ -423,8 +423,12 @@ summary {
 .challenge-loading {
   color: var(--muted);
 }
-#challenge.student-workspace {
+/* The margin is there before the Challenge loads, so that loading it does not push the section down
+   from where a link has just landed it. */
+#challenge {
   margin-block: clamp(2.8rem, 7vw, 5.5rem);
+}
+#challenge.student-workspace {
   padding: clamp(0.85rem, 2.5vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 0.75rem;

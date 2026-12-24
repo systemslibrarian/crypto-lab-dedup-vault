@@ -412,6 +412,18 @@ test.describe("Dedup Vault learner-visible claims", () => {
       "OPAQUE Gate — inspect a password-authentication protocol with a distinct OPRF role and threat model.",
       "ORAM Vault — examine access-pattern leakage that ciphertext confidentiality alone does not hide.",
     ]);
+    for (const [title, id] of [
+      ["Envelope KMS", "envelope-kms"],
+      ["OPAQUE Gate", "opaque-gate"],
+      ["ORAM Vault", "oram-vault"],
+    ]) {
+      await expect(
+        exhibit.locator(".related-labs").getByRole("link", { name: title }),
+      ).toHaveAttribute(
+        "href",
+        `https://systemslibrarian.github.io/crypto-lab-${id}/`,
+      );
+    }
     const related = page.getByRole("navigation", { name: "Related demos" });
     await expect(
       related.getByRole("link", { name: "Envelope KMS" }),

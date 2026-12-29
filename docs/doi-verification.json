@@ -72,14 +72,15 @@
     },
     {
       "doi": "10.1145/2664168.2664169",
-      "title": "Distributed Key Generation for Encrypted Deduplication",
+      "title": "Distributed Key Generation for Encrypted Deduplication: Achieving the Strongest Privacy",
       "authors": ["Yitao Duan"],
       "year": 2014,
-      "venue": "Proceedings of the 6th ACM Workshop on Cloud Computing Security",
+      "venue": "Proceedings of the 6th edition of the ACM Workshop on Cloud Computing Security",
       "pages": "57-68",
       "catalogId": "CL9749",
-      "citation": "Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68.",
-      "checkedUtc": "2026-12-13"
+      "citation": "Yitao Duan, “Distributed Key Generation for Encrypted Deduplication: Achieving the Strongest Privacy,” Proceedings of the 6th edition of the ACM Workshop on Cloud Computing Security, 2014, pp. 57–68.",
+      "checkedUtc": "2026-12-29",
+      "metadataSource": "https://api.crossref.org/works/10.1145/2664168.2664169"
     }
   ]
 }

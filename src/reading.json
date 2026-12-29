@@ -8,7 +8,7 @@
   },
   {
     "label": "Equal-file comparison, Challenge: local MLE",
-    "citation": "Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012.",
+    "citation": "Mihir Bellare, Sriram Keelveedhi and Thomas Ristenpart, “Message-Locked Encryption and Secure Deduplication,” IACR Cryptology ePrint Archive, Report 2012/631, 2012. Full version of the paper in Advances in Cryptology – EUROCRYPT 2013, Lecture Notes in Computer Science 7881, doi:10.1007/978-3-642-38348-9_18.",
     "doi": null,
     "officialSource": "https://eprint.iacr.org/2012/631",
     "linkLabel": "Official source (no DOI)",
@@ -61,7 +61,7 @@
   },
   {
     "label": "Construction and limits",
-    "citation": "Yitao Duan, “Distributed Key Generation for Encrypted Deduplication,” Proceedings of the 6th ACM Workshop on Cloud Computing Security, 2014, pp. 57–68.",
+    "citation": "Yitao Duan, “Distributed Key Generation for Encrypted Deduplication: Achieving the Strongest Privacy,” Proceedings of the 6th edition of the ACM Workshop on Cloud Computing Security, 2014, pp. 57–68.",
     "doi": "10.1145/2664168.2664169",
     "catalogId": "CL9749",
     "checkedUtc": "2026-12-13",
